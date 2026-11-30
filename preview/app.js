@@ -415,6 +415,16 @@ function dateTitle(d){
   if(d===addDays(t,-1)) return tr("Ayer","Yesterday");
   return new Intl.DateTimeFormat(LOC,{weekday:"long",day:"numeric",month:"short"}).format(parseD(d)).replace(".","");
 }
+/* color del anillo de calorías: gris → amarillo → verde (meta cumplida) → rojo (te pasaste) */
+function kcalColor(pct){
+  const dark=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;
+  const Y=dark?[50,100,52]:[45,100,44],G=dark?[135,64,50]:[135,63,42],R=dark?[3,100,61]:[3,100,57],Gr=[Y[0],3,57];
+  const p=Math.max(0,pct);
+  if(p>105)return `hsl(${R[0]} ${R[1]}% ${R[2]}%)`;
+  const st=[[0,Gr],[40,Gr],[70,Y],[95,G],[105,G]];
+  for(let i=0;i<st.length-1;i++)if(p<=st[i+1][0]){const a=st[i],b=st[i+1],k=(p-a[0])/Math.max(1e-9,b[0]-a[0]);const c=a[1].map((v,n)=>v+(b[1][n]-v)*Math.max(0,Math.min(1,k)));return `hsl(${c[0].toFixed(0)} ${c[1].toFixed(0)}% ${c[2].toFixed(0)}%)`}
+  return `hsl(${G[0]} ${G[1]}% ${G[2]}%)`;
+}
 function renderHoy(){
   const p=S.profile,t=targets(p),d=day(),tot=totals(d.entries);
   const isToday=S.date===today();
@@ -432,7 +442,8 @@ function renderHoy(){
     :`<span>${tr("Te faltan","Remaining:")} <b>${fmt(left)}</b> kcal</span><span>${fmt(pct)} %</span>`;
   const ring=(pctv,r,w,col,cls)=>{const c=2*Math.PI*r,v=Math.max(0,Math.min(100,pctv));return `<circle cx="50%" cy="50%" r="${r}" fill="none" stroke="${col}" stroke-opacity=".2" stroke-width="${w}"/><circle class="rg ${cls||""}" cx="50%" cy="50%" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" pathLength="100" stroke-dasharray="100" style="stroke-dashoffset:${(100-v).toFixed(2)}" transform="rotate(-90 ${r+w/2+2} ${r+w/2+2})"/>`};
   const kpct=t?tot.kcal/goalK*100:0;
-  const ringK=`<svg class="aring" viewBox="0 0 ${2*(52+9)+4} ${2*(52+9)+4}" aria-hidden="true">${ring(kpct,52,18,over?"var(--red)":"var(--kcal)")}</svg>`;
+  const kcol=t?kcalColor(kpct):"var(--muted)";
+  const ringK=`<svg class="aring" viewBox="0 0 ${2*(52+9)+4} ${2*(52+9)+4}" aria-hidden="true">${ring(kpct,52,18,kcol)}</svg>`;
   const macA=[["p",tr("Proteína","Protein"),t&&t.pro,"var(--pro)"],["c",tr("Carbos","Carbs"),t&&t.carb,"var(--carb)"],["f",tr("Grasa","Fat"),t&&t.fat,"var(--fat)"]].map(([k,l,goal,col])=>{
     const v=tot[k],w=goal?v/goal*100:0;
     return `<div class="amac"><svg class="aring sm" viewBox="0 0 ${2*(16+3.5)+4} ${2*(16+3.5)+4}" aria-hidden="true">${ring(w,16,7,col)}</svg><div><div class="al">${l}</div><div class="av" style="color:${col}">${fmt(v)}<span>/${goal?fmt(goal):"—"} g</span></div></div></div>`;
@@ -440,8 +451,8 @@ function renderHoy(){
   const hero=`<section class="card hero ahero${S.animRings?" anim":""}">
     <div class="ah-top">${ringK}
       <div class="ah-stats">
-        <div><div class="al">${isToday?tr("Consumido","Eaten"):tr("Consumido ese día","Eaten that day")}</div><div class="av big2" style="color:${over?"var(--red)":"var(--kcal)"}">${fmt(tot.kcal)}<span>/${t?fmt(goalK):"—"}</span><small>KCAL</small></div></div>
-        <div><div class="al">${over?tr("Te pasaste","Over by"):tr("Restante","Remaining")}</div><div class="av">${t?fmt(Math.abs(left)):"—"}<small>KCAL</small></div></div>
+        <div><div class="al">${isToday?tr("Consumido","Eaten"):tr("Consumido ese día","Eaten that day")}</div><div class="av big2" style="color:${kcol}">${fmt(tot.kcal)}<span>/${t?fmt(goalK):"—"}</span><small>KCAL</small></div></div>
+        <div><div class="al">${over?tr("Te pasaste","Over by"):tr("Restante","Remaining")}</div><div class="av"${over&&kpct>105?` style="color:${kcol}"`:""}>${t?fmt(Math.abs(left)):"—"}<small>KCAL</small></div></div>
       </div></div>
     ${!t?`<button class="btn" style="margin:12px 0 0" data-act="onb">${tr("Hacer el test para calcular tu meta","Take the quiz to set your goal")}</button>`:""}
     <div class="ah-macros">${macA}</div>
