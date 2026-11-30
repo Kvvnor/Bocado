@@ -405,7 +405,9 @@ const IC={
 function render(){
   $("#viewHoy").hidden=S.tab!=="hoy";$("#viewYo").hidden=S.tab!=="yo";$("#viewPeso").hidden=S.tab!=="peso";$("#viewAj").hidden=S.tab!=="aj";
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
+  if(S.tab==="hoy"&&S.lastTab!=="hoy")S.animRings=true;
   if(S.tab==="hoy") renderHoy(); else if(S.tab==="peso") renderPeso(); else if(S.tab==="aj") renderAjustes(); else renderYo();
+  S.lastTab=S.tab;
 }
 function dateTitle(d){
   const t=today();
@@ -428,14 +430,23 @@ function renderHoy(){
   const status=!t?`<span>${tr("Aún no tienes una meta","No goal yet")}</span>`
     :over?`<span style="color:var(--pro)">${tr("Te pasaste","Over by")} <b style="color:inherit">${fmt(-left)}</b> kcal</span><span>${fmt(tot.kcal/goalK*100)} %</span>`
     :`<span>${tr("Te faltan","Remaining:")} <b>${fmt(left)}</b> kcal</span><span>${fmt(pct)} %</span>`;
-  const hero=`<section class="card hero">
-    <span class="label">${isToday?tr("Consumido hoy","Eaten today"):tr("Consumido ese día","Eaten that day")}</span>
-    <div class="big ${over?"over":""}"><span class="num">${fmt(tot.kcal)}</span><span class="goal num">/ ${t?fmt(goalK):"—"}</span><small>kcal</small></div>
-    <div class="track" style="margin-top:14px"><i style="width:${pct}%;${over?"background:var(--pro)":""}"></i></div>
-    <div class="kline">${status}</div>
-    ${!t?`<button class="btn" style="margin:6px 0" data-act="onb">${tr("Hacer el test para calcular tu meta","Take the quiz to set your goal")}</button>`:""}
-    <div class="macros">${mac}</div>
+  const ring=(pctv,r,w,col,cls)=>{const c=2*Math.PI*r,v=Math.max(0,Math.min(100,pctv));return `<circle cx="50%" cy="50%" r="${r}" fill="none" stroke="${col}" stroke-opacity=".2" stroke-width="${w}"/><circle class="rg ${cls||""}" cx="50%" cy="50%" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" pathLength="100" stroke-dasharray="100" style="stroke-dashoffset:${(100-v).toFixed(2)}" transform="rotate(-90 ${r+w/2+2} ${r+w/2+2})"/>`};
+  const kpct=t?tot.kcal/goalK*100:0;
+  const ringK=`<svg class="aring" viewBox="0 0 ${2*(52+9)+4} ${2*(52+9)+4}" aria-hidden="true">${ring(kpct,52,18,over?"var(--red)":"var(--kcal)")}</svg>`;
+  const macA=[["p",tr("Proteína","Protein"),t&&t.pro,"var(--pro)"],["c",tr("Carbos","Carbs"),t&&t.carb,"var(--carb)"],["f",tr("Grasa","Fat"),t&&t.fat,"var(--fat)"]].map(([k,l,goal,col])=>{
+    const v=tot[k],w=goal?v/goal*100:0;
+    return `<div class="amac"><svg class="aring sm" viewBox="0 0 ${2*(16+3.5)+4} ${2*(16+3.5)+4}" aria-hidden="true">${ring(w,16,7,col)}</svg><div><div class="al">${l}</div><div class="av" style="color:${col}">${fmt(v)}<span>/${goal?fmt(goal):"—"} g</span></div></div></div>`;
+  }).join("");
+  const hero=`<section class="card hero ahero${S.animRings?" anim":""}">
+    <div class="ah-top">${ringK}
+      <div class="ah-stats">
+        <div><div class="al">${isToday?tr("Consumido","Eaten"):tr("Consumido ese día","Eaten that day")}</div><div class="av big2" style="color:${over?"var(--red)":"var(--kcal)"}">${fmt(tot.kcal)}<span>/${t?fmt(goalK):"—"}</span><small>KCAL</small></div></div>
+        <div><div class="al">${over?tr("Te pasaste","Over by"):tr("Restante","Remaining")}</div><div class="av">${t?fmt(Math.abs(left)):"—"}<small>KCAL</small></div></div>
+      </div></div>
+    ${!t?`<button class="btn" style="margin:12px 0 0" data-act="onb">${tr("Hacer el test para calcular tu meta","Take the quiz to set your goal")}</button>`:""}
+    <div class="ah-macros">${macA}</div>
   </section>`;
+  S.animRings=false;
   const wTarget=(t?t.water:2500)+(d.train?500:0);
   const glass=p.glass||(IMP?237:250);
   const n=Math.min(18,Math.ceil(wTarget/glass));
@@ -599,7 +610,7 @@ function loadCal(){
 const SH={stack:[],cur:null};
 function renderSheet(html,mount){
   const prev=$("#sheetBody"),body=prev.cloneNode(false);prev.replaceWith(body);
-  body.innerHTML=html;$("#sheet").hidden=false;$("#scrim").hidden=false;
+  body.innerHTML=html;$("#sheet").hidden=false;$("#scrim").hidden=false;document.body.classList.add("sheetopen");
   document.body.style.overflow="hidden";$("#sheet").scrollTop=0;
   if(mount) mount(body);
 }
@@ -611,7 +622,7 @@ function openSheet(html,mount,opt){
   renderSheet(html,mount);
 }
 function leaveCur(){const c=SH.cur;if(c&&c.onLeave){try{c.onLeave()}catch(e){}}}
-function closeSheet(){SH.stack=[];SH.cur=null;$("#sheet").hidden=true;$("#scrim").hidden=true;document.body.style.overflow="";const sh=$("#sheet");sh.style.transform="";sh.style.transition=""}
+function closeSheet(){SH.stack=[];SH.cur=null;document.body.classList.remove("sheetopen");$("#sheet").hidden=true;$("#scrim").hidden=true;document.body.style.overflow="";const sh=$("#sheet");sh.style.transform="";sh.style.transition=""}
 function sheetBack(){
   leaveCur();
   const p=SH.stack.pop();
