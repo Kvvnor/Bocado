@@ -45,14 +45,14 @@
       var ex=r[1].map(function(x){var base=KG[x]||20,inc=base>=50?2.5*prog:base>=15?1*prog:0.5*prog;
         if(x==="farmer")return{id:x,rest:60,sets:[{t:"n",kg:base+inc,s:45+prog*5,done:true},{t:"n",kg:base+inc,s:40+prog*5,done:true}]};
         if(x==="pullup")return{id:x,rest:120,sets:[{t:"n",kg:"",r:7+prog,done:true},{t:"n",kg:"",r:6+prog,done:true}]};
-        return{id:x,rest:120,sets:[{t:"n",kg:base+inc,r:10-(prog%2),done:true},{t:"n",kg:base+inc,r:8+(prog%3),done:true}]}});
+        return{id:x,rest:120,sets:[{t:"n",kg:base+inc,r:10-(prog%2),rpe:[8,8.5,9][dd%3],done:true},{t:"n",kg:base+inc,r:8+(prog%3),rpe:[9.5,10,9][dd%3],done:true}]}});
       wos.push({id:"w"+dd,name:r[0],routineId:rid[k%R.length],start:start,end:start+(52+(dd%4)*6)*60000,ex:ex,prs:prog&&k%2?[{ex:r[1][0],k:"kg",label:"Mejor peso: "+((KG[r[1][0]]||20)+(KG[r[1][0]]>=50?2.5*prog:1*prog))+" kg"}]:[]});
       k++;
     }
     localStorage.setItem(P+"tr:workouts",JSON.stringify(wos));
     localStorage.removeItem(P+"tr:active");
-    localStorage.setItem(P+"seeded","2");
+    localStorage.setItem(P+"seeded","3");
   }
-  try{if(localStorage.getItem(P+"seeded")!=="2")seed()}catch(e){}
+  try{if(localStorage.getItem(P+"seeded")!=="3")seed()}catch(e){}
   window.__resetPreview=function(){try{seed()}catch(e){}location.reload()};
 })();
