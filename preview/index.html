@@ -803,6 +803,7 @@ body.hasmini .spacedots{bottom:calc(env(safe-area-inset-bottom) + 162px)}
 .exanim{position:relative;height:min(62vw,250px);overflow:hidden}
 .exanim img{position:absolute;left:16px;top:14px;width:calc(100% - 32px);height:calc(100% - 28px);object-fit:contain;opacity:.9;animation:exA 3.4s ease-in-out infinite}
 .exanim img+img{animation-name:exB}
+.exanim.one img{animation:none}
 @keyframes exA{0%,36%{opacity:.9}50%,86%{opacity:0}100%{opacity:.9}}
 @keyframes exB{0%,36%{opacity:0}50%,86%{opacity:.9}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.exanim img{animation:none}.exanim img+img{opacity:0}}
