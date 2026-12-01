@@ -416,10 +416,15 @@ function dateTitle(d){
   if(d===addDays(t,-1)) return tr("Ayer","Yesterday");
   return new Intl.DateTimeFormat(LOC,{weekday:"long",day:"numeric",month:"short"}).format(parseD(d)).replace(".","");
 }
-/* color del anillo de calorías: gris → amarillo → verde (meta cumplida) → rojo (te pasaste) */
+/* color del anillo de calorías: gris → amarillo → verde (meta cumplida) → rojo (te pasaste); tonos según el estilo */
+const RINGP={actual:{l:{Y:[45,100,44],G:[135,63,42],R:[3,100,57],Gr:[3,57]},d:{Y:[50,100,52],G:[135,64,50],R:[3,100,61],Gr:[3,57]}},
+  cristal:{l:{Y:[40,70,52],G:[150,34,44],R:[4,62,56],Gr:[6,62]},d:{Y:[42,68,60],G:[150,32,56],R:[4,66,64],Gr:[5,50]}},
+  grafito:{l:{Y:[40,42,50],G:[140,18,44],R:[5,44,52],Gr:[3,70]},d:{Y:[40,40,62],G:[140,18,60],R:[5,46,62],Gr:[3,42]}},
+  perla:{l:{Y:[36,48,54],G:[110,18,48],R:[10,44,54],Gr:[8,72]},d:{Y:[36,44,62],G:[110,16,60],R:[10,46,62],Gr:[6,42]}}};
 function kcalColor(pct){
   const dark=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;
-  const Y=dark?[50,100,52]:[45,100,44],G=dark?[135,64,50]:[135,63,42],R=dark?[3,100,61]:[3,100,57],Gr=[Y[0],3,57];
+  const pal=RINGP[document.documentElement.dataset.skin]||RINGP.actual,q=dark?pal.d:pal.l;
+  const Y=q.Y,G=q.G,R=q.R,Gr=[Y[0],q.Gr[0],q.Gr[1]];
   const p=Math.max(0,pct);
   if(p>105)return `hsl(${R[0]} ${R[1]}% ${R[2]}%)`;
   const st=[[0,Gr],[40,Gr],[70,Y],[95,G],[105,G]];
@@ -1599,6 +1604,7 @@ function renderAjustes(){
         ${srow("set-lang",IC.globe,"t1",tr("Idioma","Language"),langNow)}
         ${srow("set-units",IC.ruler,"t2",tr("Unidades","Units"),unitsNow)}
         ${srow("set-glass",IC.drop,"t3",tr("Tamaño del vaso","Glass size"),glass)}
+        ${srow("set-skin",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>',"t2",tr("Estilo","Style"),skinName())}
         <button class="srow" data-act="set-hap" aria-pressed="${hapticsOn()}"><span class="sic t6" style="background:#FF9F0A">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6M2 11v2M22 11v2"/></svg>'}</span><span class="stx">${tr("Vibración","Vibration")}<small>${tr("Al superar tus marcas en el entreno","When you beat your marks while training")}</small></span><span class="iosw"></span></button>
       </section></div>
       <div><span class="label sl">${tr("Inteligencia artificial","Artificial intelligence")}</span><section class="card sg">
@@ -2391,6 +2397,7 @@ document.addEventListener("click",e=>{
   if(a==="set-lang"){openPicker(tr("Idioma","Language"),LANGS(),langPref(),v=>{if(v!==langPref())setLang(v);else closeSheet()});return}
   if(a==="set-units"){openPicker(tr("Unidades","Units"),UNITSO(),unitsPref(),v=>{if(v!==unitsPref())setUnits(v);else closeSheet()});return}
   if(a==="set-glass"){openPicker(tr("Tamaño del vaso","Glass size"),GLASSES().map(([v,l])=>[v,l,""]),S.profile.glass||(IMP?237:250),v=>{S.profile.glass=Number(v);saveProfile();closeSheet();render()},tr("Cada toque en el registro de agua suma un vaso de este tamaño.","Each tap in the water tracker adds one glass of this size."));return}
+  if(a==="set-skin"){openPicker(tr("Estilo","Style"),SKINS(),skinPref(),v=>{closeSheet();if(v!==skinPref())setSkin(v)});return}
   if(a==="set-how"){openHow();return}
   if(a==="set-credits"){openCredits();return}
   if(a==="set-import"){openImport();return}
@@ -2613,12 +2620,22 @@ document.addEventListener("touchend",e=>{
   if(quick&&e.touches.length===0&&!e.target.closest("button:not([disabled]),a[href],label,input,select,textarea,[data-act]:not([disabled]),[data-o]"))e.preventDefault();
 },{passive:false});
 
+/* ---------- estilos visuales (pruebas) ---------- */
+const SKINS=()=>[["cristal","Cristal",tr("Vidrio líquido sobre un fondo plateado","Liquid glass over a silver backdrop")],["grafito","Grafito",tr("Grises y negro, minimalista","Grays and black, minimal")],["perla","Perla",tr("Tonos cálidos y tipografía editorial","Warm tones and editorial type")],["actual",tr("Clásico","Classic"),tr("El estilo anterior","The previous style")]];
+function skinPref(){const v=lsGet("skin");return SKINS().some(s=>s[0]===v)?v:"cristal"}
+function skinName(){return (SKINS().find(s=>s[0]===skinPref())||[])[1]}
+function applySkin(){document.documentElement.dataset.skin=skinPref();
+  try{const bg=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute("content",bg))}catch(e){}}
+function setSkin(k){lsSet("skin",k);applySkin();render()}
+window.__nextSkin=()=>{const l=SKINS(),i=l.findIndex(s=>s[0]===skinPref()),n=l[(i+1)%l.length];setSkin(n[0]);toast(tr("Estilo: ","Style: ")+n[1])};
+
 /* ---------- inicio ---------- */
 (function init(){
   const p=lsGet("profile");if(p)S.profile={...DEF_PROFILE,...p};
   const f=lsGet("foods");if(f&&f.items)S.foods=f.items;
   const wl=lsGet("wlog");if(wl&&typeof wl==="object")S.wlog=wl;else{(S.profile.weights||[]).forEach(w=>{if(w&&w.d&&w.kg)S.wlog[w.d]=w.kg});if(Object.keys(S.wlog).length)saveWlog()}
   S.lastSeen=today();
+  applySkin();
   document.querySelectorAll("[data-i18n]").forEach(el=>{const v=el.getAttribute("data-i18n").split("|");el.textContent=EN?v[1]:v[0]});
   document.querySelectorAll("[data-i18n-aria]").forEach(el=>{const v=el.getAttribute("data-i18n-aria").split("|");el.setAttribute("aria-label",EN?v[1]:v[0])});
   render();

@@ -827,14 +827,105 @@ body.hasmini .spacedots{bottom:calc(env(safe-area-inset-bottom) + 162px)}
 .hrow .stx b{display:block;font-size:17px;font-weight:600}
 .hmus{width:48px;height:48px;flex:none;border-radius:12px;background:var(--soft);padding:3px}
 .hpr{font-size:15px;margin-right:2px}
-.pvbar{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:center;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 4px) 10px 4px;background:#f59e0b;color:#111;font:600 11px/1.2 var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase}
-.pvbar button{font:inherit;border:1px solid rgba(0,0,0,.35);background:rgba(255,255,255,.35);border-radius:6px;padding:2px 6px;color:#111}
+
+/* ================= Estilos visuales (pruebas): Cristal · Grafito · Perla ================= */
+:root[data-skin="cristal"]{
+  --bg:#E6E8EC; --surface:rgba(255,255,255,.56); --ink:#101114; --muted:#7A7D86; --line:rgba(30,34,44,.08); --soft:rgba(110,116,130,.12);
+  --accent:#23252A; --accent-ink:#FFFFFF; --kcal:#3A3D45; --red:#C9574F; --pro:#D08A6E; --carb:#B9A36A; --fat:#9289C2; --water:#6FA3BF;
+  --bgc:rgba(255,255,255,.55); --sic:rgba(52,56,66,.86); --sw-on:#5E9E78; --segsel:rgba(255,255,255,.95); --sheet-bg:rgba(246,247,250,.84);
+}
+:root[data-skin="grafito"]{
+  --bg:#F1F1F3; --surface:#FFFFFF; --ink:#151517; --muted:#8A8A90; --line:rgba(0,0,0,.07); --soft:rgba(118,118,128,.10);
+  --accent:#1B1B1D; --accent-ink:#FFFFFF; --kcal:#2C2C2E; --red:#B9524A; --pro:#A8806F; --carb:#A39E80; --fat:#8C88A6; --water:#7F97A8;
+  --bgc:#FFFFFF; --sic:#3A3A3C; --sw-on:#1B1B1D; --segsel:#FFFFFF; --sheet-bg:rgba(255,255,255,.9);
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;
+}
+:root[data-skin="perla"]{
+  --bg:#F4F2EE; --surface:#FBFAF7; --ink:#1E1C19; --muted:#8E887F; --line:rgba(70,55,40,.08); --soft:rgba(120,105,85,.09);
+  --accent:#3B3631; --accent-ink:#FBFAF7; --kcal:#4A443D; --red:#B4584B; --pro:#C48A73; --carb:#BFA474; --fat:#9C90AF; --water:#86A2AA;
+  --bgc:#FBFAF7; --sic:#A0968A; --sw-on:#7C9A7E; --segsel:#FFFFFF; --sheet-bg:rgba(251,250,247,.9);
+  --display:ui-serif,"New York","Iowan Old Style",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){
+  :root[data-skin="cristal"]:not([data-theme="light"]){
+    --bg:#060708; --surface:rgba(36,37,42,.5); --ink:#F3F4F6; --muted:#989BA4; --line:rgba(255,255,255,.08); --soft:rgba(255,255,255,.08);
+    --accent:#F3F4F6; --accent-ink:#0E0F12; --kcal:#C9CCD3; --red:#E2766D; --pro:#E2A086; --carb:#D4BF86; --fat:#AFA6DC; --water:#8BBBD4;
+    --bgc:rgba(40,41,46,.5); --sic:rgba(255,255,255,.16); --sw-on:#6FB389; --segsel:rgba(255,255,255,.18); --sheet-bg:rgba(26,27,31,.84);
+  }
+  :root[data-skin="grafito"]:not([data-theme="light"]){
+    --bg:#09090A; --surface:#161617; --ink:#F1F1F2; --muted:#8E8E93; --line:rgba(255,255,255,.07); --soft:rgba(255,255,255,.07);
+    --accent:#EDEDEF; --accent-ink:#111112; --kcal:#D1D1D6; --red:#D9746B; --pro:#C9A08F; --carb:#C2BC9A; --fat:#ABA7C4; --water:#9DB4C4;
+    --bgc:#161617; --sic:#3A3A3C; --sw-on:#7C7C82; --segsel:rgba(255,255,255,.16); --sheet-bg:rgba(24,24,26,.9);
+  }
+  :root[data-skin="perla"]:not([data-theme="light"]){
+    --bg:#12110F; --surface:#1C1A17; --ink:#F0ECE5; --muted:#958E84; --line:rgba(255,240,220,.07); --soft:rgba(255,240,220,.07);
+    --accent:#E9E2D6; --accent-ink:#1C1A17; --kcal:#D9D1C4; --red:#D57A6C; --pro:#D9A48E; --carb:#D3BC8E; --fat:#B5AAC8; --water:#9DB8BF;
+    --bgc:#1C1A17; --sic:#5A534B; --sw-on:#8DAA8F; --segsel:rgba(255,240,220,.14); --sheet-bg:rgba(30,28,25,.9);
+  }
+}
+/* material de vidrio líquido (claro / oscuro) */
+:root[data-skin]:not([data-skin="actual"]){
+  --g-bg:rgba(255,255,255,.6); --g-brd:rgba(255,255,255,.9); --g-top:rgba(255,255,255,.95);
+  --g-sh:0 12px 32px rgba(18,22,30,.12),0 1px 3px rgba(18,22,30,.06); --g-sh2:0 4px 14px rgba(18,22,30,.10);
+  --g-blur:blur(24px) saturate(185%);
+}
+:root[data-skin="perla"]{--g-bg:rgba(252,250,246,.62)}
+@media (prefers-color-scheme: dark){:root[data-skin]:not([data-skin="actual"]):not([data-theme="light"]){
+  --g-bg:rgba(40,40,44,.55); --g-brd:rgba(255,255,255,.11); --g-top:rgba(255,255,255,.16);
+  --g-sh:0 12px 34px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.4); --g-sh2:0 4px 14px rgba(0,0,0,.4);
+}}
+:root[data-skin]:not([data-skin="actual"]) body{letter-spacing:-.012em}
+:root[data-skin]:not([data-skin="actual"]) .top h1{letter-spacing:-.025em}
+:root[data-skin]:not([data-skin="actual"]) :is(.card,.meal){border-radius:22px}
+:root[data-skin]:not([data-skin="actual"]) .app{padding-bottom:calc(env(safe-area-inset-bottom) + 128px)}
+/* barra de pestañas flotante de vidrio */
+:root[data-skin]:not([data-skin="actual"]) .nav{padding:0 14px calc(env(safe-area-inset-bottom) + 8px);background:none;pointer-events:none}
+:root[data-skin]:not([data-skin="actual"]) .nav .in{pointer-events:auto;max-width:430px;margin:0 auto;border:0;border-radius:36px;padding:6px;
+  background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:inset 0 0 0 .5px var(--g-brd),inset 0 1px 0 var(--g-top),var(--g-sh)}
+:root[data-skin]:not([data-skin="actual"]) .tab{height:54px;border-radius:30px;color:var(--muted);font-weight:600;transition:color .25s,background .35s var(--spring)}
+:root[data-skin]:not([data-skin="actual"]) .tab[aria-current="page"]{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--ink) 5%,transparent)}
+:root[data-skin]:not([data-skin="actual"]) .fab{width:50px;height:50px;margin:0 6px;background:var(--accent);color:var(--accent-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 18px rgba(0,0,0,.18)}
+:root[data-skin]:not([data-skin="actual"]) .spacedots{bottom:calc(env(safe-area-inset-bottom) + 88px);border:0;background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:inset 0 0 0 .5px var(--g-brd),var(--g-sh2)}
+:root[data-skin]:not([data-skin="actual"]) .spacedots button[aria-current="true"]{background:var(--accent);color:var(--accent-ink)}
+/* controles de vidrio */
+:root[data-skin]:not([data-skin="actual"]) :is(.iconbtn,.toast){border:0;background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:inset 0 0 0 .5px var(--g-brd),inset 0 1px 0 var(--g-top),var(--g-sh2);color:var(--ink)}
+:root[data-skin]:not([data-skin="actual"]) .iconbtn:disabled{color:var(--muted)}
+:root[data-skin]:not([data-skin="actual"]) .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+:root[data-skin]:not([data-skin="actual"]) .seg button[aria-pressed="true"]{background:var(--segsel);box-shadow:0 3px 10px rgba(0,0,0,.08),inset 0 0 0 .5px var(--g-brd)}
+:root[data-skin]:not([data-skin="actual"]) :is(.toggle[aria-pressed="true"] .sw,.srow[aria-pressed="true"] .iosw){background:var(--sw-on)}
+:root[data-skin]:not([data-skin="actual"]) .btn.sm.fin{background:var(--sw-on);color:#fff}
+:root[data-skin]:not([data-skin="actual"]) .sw::after{background:#fff}
+:root[data-skin]:not([data-skin="actual"]) .sic{background:var(--sic)!important;color:#fff}
+:root[data-skin]:not([data-skin="actual"]) .btn:not(.ghost):not(.danger):not(.fin){box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+:root[data-skin]:not([data-skin="actual"]) .sheet{border-radius:30px 30px 0 0;background:var(--sheet-bg);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 .5px 0 var(--g-brd),0 -12px 40px rgba(0,0,0,.14)}
+:root[data-skin]:not([data-skin="actual"]) .sheetfoot{background:var(--sheet-bg)}
+:root[data-skin]:not([data-skin="actual"]) .tovbar{background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:inset 0 -.5px 0 var(--line)}
+/* Cristal: fondo plateado y tarjetas de vidrio */
+:root[data-skin="cristal"]{--crbg:radial-gradient(62% 42% at 8% 0%,rgba(255,255,255,.95),transparent 70%),radial-gradient(55% 38% at 100% 14%,rgba(186,198,222,.9),transparent 70%),radial-gradient(60% 42% at 0% 62%,rgba(220,208,236,.8),transparent 70%),radial-gradient(65% 46% at 100% 92%,rgba(196,220,216,.8),transparent 70%),#E3E5EA}
+@media (prefers-color-scheme: dark){:root[data-skin="cristal"]:not([data-theme="light"]){--crbg:radial-gradient(62% 42% at 8% 0%,rgba(96,104,130,.36),transparent 70%),radial-gradient(55% 38% at 100% 18%,rgba(70,92,118,.32),transparent 70%),radial-gradient(60% 42% at 0% 66%,rgba(98,80,126,.28),transparent 70%),radial-gradient(65% 46% at 100% 96%,rgba(58,96,96,.26),transparent 70%),#050507}}
+:root[data-skin="cristal"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--crbg)}
+:root[data-skin="cristal"] .tov{background:var(--crbg)}
+:root[data-skin="cristal"] :is(.card,.meal,.woex,.wtop > div,.figpanel,.pick){-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  border:0;box-shadow:inset 0 0 0 .5px var(--g-brd),inset 0 1px 0 var(--g-top),0 8px 26px rgba(30,36,50,.07)}
+@media (prefers-color-scheme: dark){:root[data-skin="cristal"]:not([data-theme="light"]) :is(.card,.meal,.woex,.wtop > div,.figpanel,.pick){box-shadow:inset 0 0 0 .5px var(--g-brd),inset 0 1px 0 var(--g-top),0 8px 26px rgba(0,0,0,.3)}}
+:root[data-skin="cristal"] .sheet :is(.card,.pick,.figpanel){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--soft);box-shadow:none}
+/* Grafito: líneas finas, cifras sin redondear */
+:root[data-skin="grafito"] :is(.card,.meal,.woex,.wtop > div){box-shadow:inset 0 0 0 .5px var(--line)}
+:root[data-skin="grafito"] :is(.num,.av){font-weight:600;letter-spacing:-.03em}
+/* Perla: sombras suaves y tipografía editorial */
+:root[data-skin="perla"] :is(.card,.meal,.woex,.wtop > div){box-shadow:0 1px 2px rgba(60,45,30,.04),0 10px 28px rgba(60,45,30,.06)}
+@media (prefers-color-scheme: dark){:root[data-skin="perla"]:not([data-theme="light"]) :is(.card,.meal,.woex,.wtop > div){box-shadow:inset 0 0 0 .5px var(--line)}}
+:root[data-skin="perla"] .top h1{font-family:var(--display);font-weight:600;letter-spacing:-.01em}
+:root[data-skin="perla"] :is(.num,.av){font-weight:500;letter-spacing:-.01em}
+:root[data-skin="perla"] .sheet h2{font-family:var(--display);font-weight:600;letter-spacing:-.01em}
+.pvbar{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:center;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 4px) 10px 4px;background:rgba(20,20,22,.78);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:rgba(255,255,255,.86);font:600 10px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.pvbar button{font:inherit;letter-spacing:.02em;text-transform:none;font-size:11px;border:0;background:rgba(255,255,255,.16);border-radius:99px;padding:3px 9px;color:#fff}
 body{padding-top:calc(env(safe-area-inset-top) + 26px)}
 .tovbar{padding-top:calc(env(safe-area-inset-top) + 34px)!important}
 </style>
 </head>
 <body>
-<div class="pvbar">Maqueta · no afecta tu app<button onclick="__resetPreview()">Reiniciar datos</button></div>
+<div class="pvbar">Maqueta<button onclick="window.__nextSkin&&__nextSkin()">Cambiar estilo</button><button onclick="__resetPreview()">Reiniciar datos</button></div>
 <div class="app">
   <main id="viewHoy"></main>
   <main id="viewYo" hidden></main>
@@ -883,7 +974,7 @@ body{padding-top:calc(env(safe-area-inset-top) + 26px)}
 <div id="sheet" class="sheet" role="dialog" aria-modal="true" hidden><div class="in"><div class="grab"></div><div id="sheetBody"></div></div></div>
 
 <script src="zxing.min.js" defer></script>
-<script src="preview.js?v=1796145172"></script>
-<script src="app.js?v=1796145172" defer></script>
+<script src="preview.js?v=1796146175"></script>
+<script src="app.js?v=1796146175" defer></script>
 </body>
 </html>
