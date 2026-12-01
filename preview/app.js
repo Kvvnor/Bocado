@@ -489,35 +489,24 @@ function renderHoy(){
     ${!isToday?`<button class="btn ghost" data-act="gotoday">${tr("Volver a hoy","Back to today")}</button>`:""}</div>`;
 }
 function avatarSVG(o){
+  /* figura anatómica de pie (Workout Guide · Everkinetic, CC BY-SA 4.0); el ancho sigue tu IMC */
   const h=o.height||170,w=o.weight||22*Math.pow(h/100,2);
   const bmi=w/Math.pow(h/100,2);
-  const k=Math.max(.82,Math.min(1.4,1+(bmi-22)*0.045));
-  const fem=o.sex==="m",mus=o.muscle?1.1:1;
-  const cx=72,sh=(fem?22:26)*k*mus,waist=(fem?15.5:18.5)*k,hip=(fem?23:19)*k,arm=8.5*k*(o.muscle?1.18:1),leg=11*k*(o.muscle?1.06:1);
-  const torso=`M${cx-sh} 64 Q${cx-sh} 56 ${cx-sh+8} 56 L${cx+sh-8} 56 Q${cx+sh} 56 ${cx+sh} 64 L${cx+waist} 100 L${cx+hip} 128 L${cx-hip} 128 L${cx-waist} 100 Z`;
-  const col=o.color||"var(--accent)";
-  const ruler=o.ruler!==false?Array.from({length:11},(_,i)=>{const y=12+i*20.4,long=i%5===0;return `<line x1="8" x2="${long?20:15}" y1="${y}" y2="${y}" stroke="var(--muted)" stroke-width="1"/>`}).join("")+`<line x1="8" x2="8" y1="12" y2="216" stroke="var(--muted)" stroke-width="1"/><text x="22" y="10" font-family="Geist Mono, monospace" font-size="9" fill="var(--muted)">${o.height?fmtH(o.height):""}</text>`:"";
+  const k=Math.max(.8,Math.min(1.45,1+(bmi-22)*0.05))*(o.muscle?1.06:1);
+  const cx=72,top=12,bot=216,fh=bot-top,fw=fh*0.35*k;
+  const ruler=o.ruler!==false?Array.from({length:11},(_,i)=>{const y=top+i*fh/10,long=i%5===0;return `<line x1="8" x2="${long?20:15}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--muted)" stroke-width="1"/>`}).join("")+`<line x1="8" x2="8" y1="${top}" y2="${bot}" stroke="var(--muted)" stroke-width="1"/><text x="22" y="10" font-family="-apple-system,system-ui,sans-serif" font-size="9" fill="var(--muted)">${o.height?esc(fmtH(o.height)):""}</text>`:"";
   return `<svg viewBox="0 0 132 240" role="img" aria-label="${esc(o.aria||tr("Figura proporcional a tu peso y altura","Figure proportional to your weight and height"))}">
     ${ruler}
-    <g fill="${col}">
-      ${fem?`<path d="M${cx-17} 30 Q${cx-18} 10 ${cx} 12 Q${cx+18} 10 ${cx+17} 30 L${cx+15} 58 Q${cx} 62 ${cx-15} 58 Z" opacity=".55"/>`:""}
-      <circle cx="${cx}" cy="32" r="14"/>
-      <rect x="${cx-5}" y="44" width="10" height="14" rx="3"/>
-      <path d="${torso}"/>
-      <rect x="${cx-sh-arm-2}" y="60" width="${arm}" height="70" rx="${arm/2}" transform="rotate(6 ${cx-sh} 60)"/>
-      <rect x="${cx+sh+2}" y="60" width="${arm}" height="70" rx="${arm/2}" transform="rotate(-6 ${cx+sh} 60)"/>
-      <rect x="${cx-hip}" y="124" width="${leg+2}" height="92" rx="${leg/2}"/>
-      <rect x="${cx+hip-leg-2}" y="124" width="${leg+2}" height="92" rx="${leg/2}"/>
-    </g>
+    <image class="avfig${o.dim?" dim":""}" href="ex/body-front.svg" x="${(cx-fw/2).toFixed(1)}" y="${top}" width="${fw.toFixed(1)}" height="${fh}" preserveAspectRatio="none"/>
     <line x1="30" x2="120" y1="218" y2="218" stroke="var(--line)" stroke-width="2"/>
-    <text x="${cx}" y="234" text-anchor="middle" font-family="Geist Mono, monospace" font-size="10" fill="var(--muted)">${esc(o.label!=null?o.label:(o.weight?fmtW(o.weight):"— "+wUnit))}</text>
+    <text x="${cx}" y="234" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-size="10" fill="var(--muted)">${esc(o.label!=null?o.label:(o.weight?fmtW(o.weight):"— "+wUnit))}</text>
   </svg>`;
 }
 function avatarPair(p,t){
   const gt=t?t.goalType:"maintain",tw=gt==="maintain"?p.weight:(p.targetWeight||p.weight);
   const muscle=gt==="gain"||(gt==="maintain"&&(p.trainType==="fuerza"||p.trainType==="mixto"));
   return `<div class="avpair">
-    <div>${avatarSVG({sex:p.sex,height:p.height,weight:p.weight,color:"var(--muted)",ruler:false,label:tr("Hoy","Today")+" · "+fmtW(p.weight),aria:tr("Tu figura hoy","Your figure today")})}</div>
+    <div>${avatarSVG({sex:p.sex,height:p.height,weight:p.weight,dim:true,ruler:false,label:tr("Hoy","Today")+" · "+fmtW(p.weight),aria:tr("Tu figura hoy","Your figure today")})}</div>
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     <div>${avatarSVG({sex:p.sex,height:p.height,weight:tw,muscle,ruler:false,label:tr("Meta","Goal")+" · "+fmtW(tw),aria:tr("Tu figura en la meta","Your figure at your goal")})}</div>
   </div>`;
