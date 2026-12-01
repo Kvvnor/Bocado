@@ -1599,6 +1599,7 @@ function renderAjustes(){
         ${srow("set-lang",IC.globe,"t1",tr("Idioma","Language"),langNow)}
         ${srow("set-units",IC.ruler,"t2",tr("Unidades","Units"),unitsNow)}
         ${srow("set-glass",IC.drop,"t3",tr("Tamaño del vaso","Glass size"),glass)}
+        <button class="srow" data-act="set-hap" aria-pressed="${hapticsOn()}"><span class="sic t6" style="background:#FF9F0A">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6M2 11v2M22 11v2"/></svg>'}</span><span class="stx">${tr("Vibración","Vibration")}<small>${tr("Al superar tus marcas en el entreno","When you beat your marks while training")}</small></span><span class="iosw"></span></button>
       </section></div>
       <div><span class="label sl">${tr("Inteligencia artificial","Artificial intelligence")}</span><section class="card sg">
         ${srow("aisetup",IC.spark,"t4",tr("IA para fotos","AI for photos"),ai?PROV_NAME[ai]:tr("Opcional","Optional"))}
@@ -1650,6 +1651,64 @@ async function checkUpdate(){
 }
 
 const EXDB=[["bench-bb","Press de banca con barra","Bench Press (Barbell)","pecho",["triceps","hombros"],"barra","w"],["bench-db","Press de banca con mancuernas","Bench Press (Dumbbell)","pecho",["triceps","hombros"],"mancuerna","w"],["bench-sm","Press de banca en Smith","Bench Press (Smith Machine)","pecho",["triceps","hombros"],"smith","w"],["incline-bb","Press inclinado con barra","Incline Bench Press (Barbell)","pecho",["hombros","triceps"],"barra","w"],["incline-db","Press inclinado con mancuernas","Incline Bench Press (Dumbbell)","pecho",["hombros","triceps"],"mancuerna","w"],["incline-sm","Press inclinado en Smith","Incline Bench Press (Smith Machine)","pecho",["hombros","triceps"],"smith","w"],["decline-bb","Press declinado con barra","Decline Bench Press (Barbell)","pecho",["triceps"],"barra","w"],["decline-db","Press declinado con mancuernas","Decline Bench Press (Dumbbell)","pecho",["triceps"],"mancuerna","w"],["decline-sm","Press declinado en Smith","Decline Bench Press (Smith Machine)","pecho",["triceps"],"smith","w"],["chest-press-m","Press de pecho en máquina","Chest Press (Machine)","pecho",["triceps","hombros"],"maquina","w"],["incline-press-m","Press inclinado en máquina","Incline Chest Press (Machine)","pecho",["hombros","triceps"],"maquina","w"],["decline-press-m","Press declinado en máquina","Decline Chest Press (Machine)","pecho",["triceps"],"maquina","w"],["pec-deck","Peck deck (aperturas en máquina)","Pec Deck (Machine Fly)","pecho",[],"maquina","w"],["fly-db","Aperturas con mancuernas","Chest Fly (Dumbbell)","pecho",[],"mancuerna","w"],["incline-fly-db","Aperturas inclinadas con mancuernas","Incline Chest Fly (Dumbbell)","pecho",["hombros"],"mancuerna","w"],["cable-fly-high","Cruce de poleas alto a bajo","Cable Fly (High to Low)","pecho",[],"polea","w"],["cable-fly-low","Cruce de poleas bajo a alto","Cable Fly (Low to High)","pecho",["hombros"],"polea","w"],["cable-fly-mid","Cruce de poleas a media altura","Cable Fly (Mid)","pecho",[],"polea","w"],["dips-chest","Fondos para pecho","Chest Dips","pecho",["triceps","hombros"],"corporal","b"],["dips-assist","Fondos asistidos en máquina","Assisted Dips (Machine)","pecho",["triceps"],"maquina","w"],["pushup","Flexiones de brazos","Push-Up","pecho",["triceps","hombros"],"corporal","b"],["pushup-decline","Flexiones declinadas","Decline Push-Up","pecho",["hombros","triceps"],"corporal","b"],["pullover-db","Pullover con mancuerna","Pullover (Dumbbell)","pecho",["espalda"],"mancuerna","w"],["svend","Press Svend con disco","Svend Press (Plate)","pecho",[],"otro","w"],["deadlift","Peso muerto con barra","Deadlift (Barbell)","espalda",["isquios","gluteos","lumbar","trapecio"],"barra","w"],["pullup","Dominadas","Pull-Up","espalda",["biceps"],"corporal","b"],["chinup","Dominadas supinas","Chin-Up","espalda",["biceps"],"corporal","b"],["pullup-assist","Dominadas asistidas en máquina","Assisted Pull-Up (Machine)","espalda",["biceps"],"maquina","w"],["latpull","Jalón al pecho","Lat Pulldown (Cable)","espalda",["biceps"],"polea","w"],["latpull-close","Jalón al pecho agarre cerrado","Close-Grip Lat Pulldown","espalda",["biceps"],"polea","w"],["latpull-uni","Jalón al pecho a una mano","Single-Arm Lat Pulldown","espalda",["biceps"],"polea","w"],["latpull-m","Jalón en máquina","Lat Pulldown (Machine)","espalda",["biceps"],"maquina","w"],["straight-pull","Jalón con brazos rectos (pullover en polea)","Straight-Arm Pulldown","espalda",[],"polea","w"],["row-bb","Remo con barra","Bent-Over Row (Barbell)","espalda",["biceps","trapecio","lumbar"],"barra","w"],["row-db","Remo con mancuerna a una mano","Single-Arm Row (Dumbbell)","espalda",["biceps"],"mancuerna","w"],["row-t","Remo en T","T-Bar Row","espalda",["biceps","trapecio"],"barra","w"],["row-t-m","Remo en T con apoyo de pecho","Chest-Supported T-Bar Row","espalda",["biceps","trapecio"],"maquina","w"],["row-cable","Remo sentado en polea","Seated Cable Row","espalda",["biceps","trapecio"],"polea","w"],["row-cable-uni","Remo en polea a una mano","Single-Arm Cable Row","espalda",["biceps"],"polea","w"],["row-m","Remo en máquina","Seated Row (Machine)","espalda",["biceps","trapecio"],"maquina","w"],["row-chest-db","Remo con apoyo de pecho (mancuernas)","Chest-Supported Row (Dumbbell)","espalda",["biceps","trapecio"],"mancuerna","w"],["row-sm","Remo en Smith","Bent-Over Row (Smith Machine)","espalda",["biceps"],"smith","w"],["pendlay","Remo Pendlay","Pendlay Row","espalda",["biceps","trapecio"],"barra","w"],["seal-row","Remo foca","Seal Row","espalda",["biceps","trapecio"],"barra","w"],["rack-pull","Rack pull","Rack Pull","espalda",["trapecio","gluteos","lumbar"],"barra","w"],["inverted-row","Remo invertido","Inverted Row","espalda",["biceps"],"corporal","b"],["pullover-m","Pullover en máquina","Pullover (Machine)","espalda",[],"maquina","w"],["face-pull","Face pull","Face Pull","hombros",["trapecio","espalda"],"polea","w"],["ohp-bb","Press militar con barra","Overhead Press (Barbell)","hombros",["triceps"],"barra","w"],["ohp-db","Press de hombros con mancuernas","Shoulder Press (Dumbbell)","hombros",["triceps"],"mancuerna","w"],["ohp-sm","Press de hombros en Smith","Shoulder Press (Smith Machine)","hombros",["triceps"],"smith","w"],["ohp-m","Press de hombros en máquina","Shoulder Press (Machine)","hombros",["triceps"],"maquina","w"],["arnold","Press Arnold","Arnold Press (Dumbbell)","hombros",["triceps"],"mancuerna","w"],["lat-raise-db","Elevaciones laterales con mancuernas","Lateral Raise (Dumbbell)","hombros",[],"mancuerna","w"],["lat-raise-cable","Elevaciones laterales en polea","Lateral Raise (Cable)","hombros",[],"polea","w"],["lat-raise-m","Elevaciones laterales en máquina","Lateral Raise (Machine)","hombros",[],"maquina","w"],["lat-raise-lean","Elevación lateral inclinado (apoyado)","Lean-Away Lateral Raise","hombros",[],"mancuerna","w"],["front-raise-db","Elevaciones frontales con mancuernas","Front Raise (Dumbbell)","hombros",[],"mancuerna","w"],["front-raise-cable","Elevaciones frontales en polea","Front Raise (Cable)","hombros",[],"polea","w"],["front-raise-plate","Elevación frontal con disco","Front Raise (Plate)","hombros",[],"otro","w"],["rear-fly-db","Pájaros con mancuernas","Rear Delt Fly (Dumbbell)","hombros",["espalda"],"mancuerna","w"],["rear-fly-m","Peck deck inverso (deltoide posterior)","Reverse Pec Deck","hombros",["espalda"],"maquina","w"],["rear-fly-cable","Cruce de poleas inverso","Reverse Cable Fly","hombros",["espalda"],"polea","w"],["upright-row","Remo al mentón","Upright Row","hombros",["trapecio"],"barra","w"],["upright-row-cable","Remo al mentón en polea","Upright Row (Cable)","hombros",["trapecio"],"polea","w"],["landmine-press","Press landmine","Landmine Press","hombros",["pecho","triceps"],"barra","w"],["y-raise","Elevaciones en Y","Y-Raise","hombros",["trapecio"],"mancuerna","w"],["pike-pushup","Flexiones pike","Pike Push-Up","hombros",["triceps"],"corporal","b"],["shrug-bb","Encogimientos con barra","Shrug (Barbell)","trapecio",[],"barra","w"],["shrug-db","Encogimientos con mancuernas","Shrug (Dumbbell)","trapecio",[],"mancuerna","w"],["shrug-sm","Encogimientos en Smith","Shrug (Smith Machine)","trapecio",[],"smith","w"],["shrug-m","Encogimientos en máquina","Shrug (Machine)","trapecio",[],"maquina","w"],["farmer","Farmer's walk (paseo del granjero)","Farmer's Walk","trapecio",["antebrazo","abdomen"],"mancuerna","wd"],["neck-flex","Flexión de cuello","Neck Flexion","cuello",[],"otro","w"],["neck-ext","Extensión de cuello","Neck Extension","cuello",[],"otro","w"],["neck-side","Flexión lateral de cuello","Lateral Neck Flexion","cuello",[],"otro","w"],["neck-harness","Extensión de cuello con arnés","Neck Harness Extension","cuello",[],"otro","w"],["curl-bb","Curl con barra","Bicep Curl (Barbell)","biceps",["antebrazo"],"barra","w"],["curl-ez","Curl con barra Z","EZ-Bar Curl","biceps",["antebrazo"],"barraz","w"],["curl-db","Curl con mancuernas","Bicep Curl (Dumbbell)","biceps",["antebrazo"],"mancuerna","w"],["curl-alt","Curl alterno con mancuernas","Alternating Curl (Dumbbell)","biceps",["antebrazo"],"mancuerna","w"],["curl-hammer","Curl martillo","Hammer Curl (Dumbbell)","biceps",["antebrazo"],"mancuerna","w"],["curl-hammer-cable","Curl martillo en polea (cuerda)","Hammer Curl (Cable Rope)","biceps",["antebrazo"],"polea","w"],["curl-incline","Curl inclinado con mancuernas","Incline Curl (Dumbbell)","biceps",[],"mancuerna","w"],["curl-preacher","Curl predicador con barra Z","Preacher Curl (EZ-Bar)","biceps",[],"barraz","w"],["curl-preacher-db","Curl predicador con mancuerna","Preacher Curl (Dumbbell)","biceps",[],"mancuerna","w"],["curl-preacher-m","Curl predicador en máquina","Preacher Curl (Machine)","biceps",[],"maquina","w"],["curl-cable","Curl en polea","Cable Curl","biceps",[],"polea","w"],["curl-bayesian","Curl Bayesian en polea","Bayesian Cable Curl","biceps",[],"polea","w"],["curl-concentration","Curl concentrado","Concentration Curl","biceps",[],"mancuerna","w"],["curl-spider","Curl araña","Spider Curl","biceps",[],"barraz","w"],["curl-m","Curl de bíceps en máquina","Bicep Curl (Machine)","biceps",[],"maquina","w"],["curl-reverse","Curl inverso","Reverse Curl","antebrazo",["biceps"],"barraz","w"],["pushdown","Extensión de tríceps en polea (barra)","Triceps Pushdown (Bar)","triceps",[],"polea","w"],["pushdown-rope","Extensión de tríceps en polea (cuerda)","Triceps Pushdown (Rope)","triceps",[],"polea","w"],["pushdown-uni","Extensión de tríceps a una mano en polea","Single-Arm Pushdown","triceps",[],"polea","w"],["oh-ext-cable","Extensión sobre la cabeza en polea","Overhead Triceps Extension (Cable)","triceps",[],"polea","w"],["oh-ext-db","Extensión sobre la cabeza con mancuerna","Overhead Triceps Extension (Dumbbell)","triceps",[],"mancuerna","w"],["skull","Press francés con barra Z","Skull Crusher (EZ-Bar)","triceps",[],"barraz","w"],["skull-db","Press francés con mancuernas","Skull Crusher (Dumbbell)","triceps",[],"mancuerna","w"],["close-bench","Press de banca agarre cerrado","Close-Grip Bench Press","triceps",["pecho","hombros"],"barra","w"],["close-bench-sm","Press cerrado en Smith","Close-Grip Bench (Smith Machine)","triceps",["pecho"],"smith","w"],["dips-tri","Fondos para tríceps","Triceps Dips","triceps",["pecho","hombros"],"corporal","b"],["bench-dips","Fondos en banco","Bench Dips","triceps",[],"corporal","b"],["kickback","Patada de tríceps con mancuerna","Triceps Kickback (Dumbbell)","triceps",[],"mancuerna","w"],["kickback-cable","Patada de tríceps en polea","Triceps Kickback (Cable)","triceps",[],"polea","w"],["tri-ext-m","Extensión de tríceps en máquina","Triceps Extension (Machine)","triceps",[],"maquina","w"],["jm-press","Press JM","JM Press","triceps",["pecho"],"barra","w"],["diamond","Flexiones diamante","Diamond Push-Up","triceps",["pecho"],"corporal","b"],["wrist-curl","Curl de muñeca","Wrist Curl","antebrazo",[],"mancuerna","w"],["wrist-curl-rev","Curl de muñeca inverso","Reverse Wrist Curl","antebrazo",[],"mancuerna","w"],["dead-hang","Colgarse de la barra","Dead Hang","antebrazo",["espalda"],"corporal","d"],["plate-pinch","Pinza con discos","Plate Pinch","antebrazo",[],"otro","wd"],["squat-bb","Sentadilla con barra","Squat (Barbell)","cuadriceps",["gluteos","isquios","lumbar"],"barra","w"],["squat-front","Sentadilla frontal","Front Squat (Barbell)","cuadriceps",["gluteos","abdomen"],"barra","w"],["squat-sm","Sentadilla en Smith","Squat (Smith Machine)","cuadriceps",["gluteos"],"smith","w"],["hack","Sentadilla hack","Hack Squat (Machine)","cuadriceps",["gluteos"],"maquina","w"],["pendulum","Sentadilla péndulo","Pendulum Squat","cuadriceps",["gluteos"],"maquina","w"],["belt-squat","Sentadilla con cinturón","Belt Squat","cuadriceps",["gluteos"],"maquina","w"],["goblet","Sentadilla goblet","Goblet Squat","cuadriceps",["gluteos"],"mancuerna","w"],["leg-press","Prensa de piernas","Leg Press","cuadriceps",["gluteos","isquios"],"maquina","w"],["leg-press-uni","Prensa a una pierna","Single-Leg Press","cuadriceps",["gluteos"],"maquina","w"],["leg-ext","Extensión de cuádriceps","Leg Extension (Machine)","cuadriceps",[],"maquina","w"],["bulgarian","Sentadilla búlgara","Bulgarian Split Squat","cuadriceps",["gluteos"],"mancuerna","w"],["bulgarian-sm","Sentadilla búlgara en Smith","Bulgarian Split Squat (Smith)","cuadriceps",["gluteos"],"smith","w"],["lunge-db","Zancadas con mancuernas","Lunge (Dumbbell)","cuadriceps",["gluteos","isquios"],"mancuerna","w"],["lunge-walk","Zancadas caminando","Walking Lunge","cuadriceps",["gluteos"],"mancuerna","w"],["lunge-rev","Zancada inversa","Reverse Lunge","cuadriceps",["gluteos"],"mancuerna","w"],["step-up","Subida al cajón","Step-Up","cuadriceps",["gluteos"],"mancuerna","w"],["sissy","Sentadilla sissy","Sissy Squat","cuadriceps",[],"corporal","b"],["squat-bw","Sentadilla con peso corporal","Bodyweight Squat","cuadriceps",["gluteos"],"corporal","b"],["wall-sit","Sentadilla isométrica en pared","Wall Sit","cuadriceps",[],"corporal","d"],["rdl-bb","Peso muerto rumano con barra","Romanian Deadlift (Barbell)","isquios",["gluteos","lumbar"],"barra","w"],["rdl-db","Peso muerto rumano con mancuernas","Romanian Deadlift (Dumbbell)","isquios",["gluteos","lumbar"],"mancuerna","w"],["rdl-sm","Peso muerto rumano en Smith","Romanian Deadlift (Smith)","isquios",["gluteos"],"smith","w"],["sldl","Peso muerto piernas rígidas","Stiff-Leg Deadlift","isquios",["gluteos","lumbar"],"barra","w"],["leg-curl-seated","Curl femoral sentado","Seated Leg Curl","isquios",[],"maquina","w"],["leg-curl-lying","Curl femoral acostado","Lying Leg Curl","isquios",[],"maquina","w"],["leg-curl-stand","Curl femoral de pie a una pierna","Standing Leg Curl","isquios",[],"maquina","w"],["nordic","Curl nórdico","Nordic Hamstring Curl","isquios",[],"corporal","b"],["good-morning","Buenos días con barra","Good Morning","isquios",["lumbar","gluteos"],"barra","w"],["ghr","Elevación glúteo-isquio (GHR)","Glute-Ham Raise","isquios",["gluteos"],"maquina","b"],["hip-thrust","Hip thrust con barra","Hip Thrust (Barbell)","gluteos",["isquios"],"barra","w"],["hip-thrust-m","Hip thrust en máquina","Hip Thrust (Machine)","gluteos",["isquios"],"maquina","w"],["glute-bridge","Puente de glúteos","Glute Bridge","gluteos",["isquios"],"corporal","b"],["kickback-glute","Patada de glúteo en polea","Glute Kickback (Cable)","gluteos",[],"polea","w"],["kickback-glute-m","Patada de glúteo en máquina","Glute Kickback (Machine)","gluteos",[],"maquina","w"],["cable-pullthrough","Pull-through en polea","Cable Pull-Through","gluteos",["isquios"],"polea","w"],["sumo-dl","Peso muerto sumo","Sumo Deadlift","gluteos",["cuadriceps","isquios","aductores"],"barra","w"],["kb-swing","Swing con kettlebell","Kettlebell Swing","gluteos",["isquios","lumbar"],"kettlebell","w"],["adductor-m","Aducción de cadera en máquina","Hip Adduction (Machine)","aductores",[],"maquina","w"],["abductor-m","Abducción de cadera en máquina","Hip Abduction (Machine)","abductores",["gluteos"],"maquina","w"],["copenhagen","Plancha Copenhague","Copenhagen Plank","aductores",["abdomen"],"corporal","d"],["abductor-band","Caminata lateral con banda","Banded Lateral Walk","abductores",["gluteos"],"banda","b"],["calf-stand","Elevación de talones de pie (máquina)","Standing Calf Raise (Machine)","pantorrillas",[],"maquina","w"],["calf-seated","Elevación de talones sentado","Seated Calf Raise","pantorrillas",[],"maquina","w"],["calf-press","Elevación de talones en prensa","Calf Press (Leg Press)","pantorrillas",[],"maquina","w"],["calf-sm","Elevación de talones en Smith","Calf Raise (Smith Machine)","pantorrillas",[],"smith","w"],["calf-db","Elevación de talones a una pierna con mancuerna","Single-Leg Calf Raise (Dumbbell)","pantorrillas",[],"mancuerna","w"],["tib-raise","Elevación de tibial","Tibialis Raise","pantorrillas",[],"otro","w"],["hyperext","Hiperextensiones","Back Extension","lumbar",["gluteos","isquios"],"maquina","b"],["hyperext-w","Hiperextensiones con peso","Weighted Back Extension","lumbar",["gluteos","isquios"],"maquina","w"],["superman","Superman","Superman","lumbar",[],"corporal","b"],["crunch","Abdominales (crunch)","Crunch","abdomen",[],"corporal","b"],["crunch-cable","Crunch en polea","Cable Crunch","abdomen",[],"polea","w"],["crunch-m","Crunch en máquina","Crunch (Machine)","abdomen",[],"maquina","w"],["leg-raise-hang","Elevación de piernas colgado","Hanging Leg Raise","abdomen",[],"corporal","b"],["knee-raise-hang","Elevación de rodillas colgado","Hanging Knee Raise","abdomen",[],"corporal","b"],["captain-chair","Elevación de piernas en silla romana","Captain's Chair Leg Raise","abdomen",[],"maquina","b"],["leg-raise-lying","Elevación de piernas acostado","Lying Leg Raise","abdomen",[],"corporal","b"],["plank","Plancha","Plank","abdomen",[],"corporal","d"],["side-plank","Plancha lateral","Side Plank","abdomen",[],"corporal","d"],["ab-wheel","Rueda abdominal","Ab Wheel Rollout","abdomen",[],"otro","b"],["russian-twist","Giros rusos","Russian Twist","abdomen",[],"corporal","b"],["woodchop","Leñador en polea","Cable Woodchop","abdomen",[],"polea","w"],["pallof","Press Pallof","Pallof Press","abdomen",[],"polea","w"],["decline-crunch","Crunch declinado","Decline Crunch","abdomen",[],"corporal","b"],["bicycle","Abdominales bicicleta","Bicycle Crunch","abdomen",[],"corporal","b"],["dead-bug","Dead bug","Dead Bug","abdomen",[],"corporal","b"],["mountain","Escaladores","Mountain Climber","abdomen",["cardio"],"corporal","d"],["clean","Cargada de potencia","Power Clean","cuerpo",["trapecio","cuadriceps","gluteos"],"barra","w"],["thruster","Thruster","Thruster","cuerpo",["cuadriceps","hombros"],"barra","w"],["burpee","Burpees","Burpee","cuerpo",["cardio"],"corporal","b"],["sled-push","Empuje de trineo","Sled Push","cuerpo",["cuadriceps","gluteos"],"otro","wd"],["kb-goblet-carry","Caminata con kettlebell","Kettlebell Carry","cuerpo",["antebrazo","abdomen"],"kettlebell","wd"],["treadmill","Caminadora / trote","Treadmill","cardio",[],"maquina","d"],["incline-walk","Caminata inclinada","Incline Walk","cardio",[],"maquina","d"],["bike","Bicicleta estática","Stationary Bike","cardio",[],"maquina","d"],["elliptical","Elíptica","Elliptical","cardio",[],"maquina","d"],["stairs","Escaladora","Stair Climber","cardio",[],"maquina","d"],["rower","Remo ergómetro","Rowing Machine","cardio",["espalda"],"maquina","d"],["jump-rope","Saltar la cuerda","Jump Rope","cardio",[],"otro","d"],["run","Correr (exterior)","Running","cardio",[],"corporal","d"],["walk","Caminata","Walking","cardio",[],"corporal","d"],["swim","Natación","Swimming","cardio",[],"otro","d"],["hiit","HIIT","HIIT","cardio",[],"corporal","d"]];
+/* ---------------- mapa muscular (ilustración de cuerpo, frente y espalda) ---------------- */
+const BODY=(()=>{
+  // lado izquierdo de la figura; el derecho se dibuja reflejado sobre x=50
+  const F={ // frente
+    cuello:["M45.5 22.5 L54.5 22.5 L55.5 30 L44.5 30 Z"],
+    trapecio:["M44.5 27.5 Q39 30.5 33 32.5 L44 32.5 Z"],
+    hombros:["M33.2 32.6 Q25.5 31.5 22.3 38.8 Q21.2 45 23.6 50 Q27.6 44.4 33.5 40.6 Q35 36 33.2 32.6 Z"],
+    pecho:["M49.3 34 L36.2 33.6 Q31.6 36.8 32.4 44.6 Q35 53 49.3 53.4 Z"],
+    biceps:["M23 51.5 Q19.6 59 20.6 66.6 Q24.4 69 27.6 66.4 Q30 58.5 28.8 49 Q25.5 49.6 23 51.5 Z"],
+    antebrazo:["M20.4 69.2 Q16.2 78 16.8 90 L21.9 91 Q27.6 80.5 27.8 69 Q24 71 20.4 69.2 Z"],
+    abdomen:["M42.6 55.6 L49.4 55.6 L49.4 89.6 Q45.6 89.4 43.4 87.6 Z","M41.2 56.4 Q35.4 57.4 34.6 62 Q34.2 74 37.6 85.6 L42.6 87.2 Z"],
+    aductores:["M49.4 100 Q47.2 118 44.6 136 L48.6 137 Q50 120 50 101 Z"],
+    cuadriceps:["M36.8 94.6 Q30.8 110.5 32 129.5 Q34.6 141.5 41.4 143.6 Q44.2 137 45.2 128 Q47.8 113 48.6 99.6 Q43 99 36.8 94.6 Z"],
+    pantorrillas:["M34.4 152.6 Q31.8 167 34.6 189 L39.8 189.4 Q43.6 170 41.6 152.2 Q38 155 34.4 152.6 Z"],
+  };
+  const B={ // espalda
+    cuello:["M45.5 22.5 L54.5 22.5 L55 27 L45 27 Z"],
+    trapecio:["M50 21.5 L44.6 26 Q38.2 29.6 33.6 32.4 Q41 36 44.6 42 L50 54.6 Z"],
+    hombros:["M33.2 32.6 Q25.5 31.5 22.3 38.8 Q21.2 45 23.6 50 Q27.6 44.4 34 41 Q35.4 36 33.2 32.6 Z"],
+    espalda:["M35.4 37.4 Q40.6 39.4 44 44 L49.4 56.2 L49.4 71 Q43 75.6 38.2 75 Q32.6 62 33.4 45.4 Z"],
+    lumbar:["M42.8 73.6 L49.4 72.2 L49.4 87.6 L41.6 87.6 Z"],
+    triceps:["M23 51.5 Q19.6 59 20.6 66.6 Q24.4 69 27.6 66.4 Q30 58.5 28.8 49 Q25.5 49.6 23 51.5 Z"],
+    antebrazo:["M20.4 69.2 Q16.2 78 16.8 90 L21.9 91 Q27.6 80.5 27.8 69 Q24 71 20.4 69.2 Z"],
+    abductores:["M37.6 82.4 Q34.6 88 35.4 95.2 L40.4 90.4 Q40 85.6 37.6 82.4 Z"],
+    gluteos:["M41.2 88.6 Q35.8 93 36.4 101.4 Q39.6 107.2 46.6 106.6 L49.6 104 L49.6 88.6 Z"],
+    isquios:["M37 106.6 Q32.6 120 34.8 140.6 L41.8 142 Q47.6 127 48.6 108.4 Q43 109.6 37 106.6 Z"],
+    pantorrillas:["M34.2 150.4 Q30.2 162 33.8 179.6 L40.8 180 Q44.6 165 41.6 150 Q37.8 152.6 34.2 150.4 Z"],
+  };
+  // piezas base (sin músculo): cabeza, manos, pelvis, rodillas, tobillos, pies
+  const base=`<ellipse cx="50" cy="12.6" rx="7.6" ry="9.6"/>
+    <path d="M19 91.4 Q16 94 16.6 99.6 Q19.6 101.4 22.4 98.4 Q23 94 21.8 91.4 Z"/><path d="M81 91.4 Q84 94 83.4 99.6 Q80.4 101.4 77.6 98.4 Q77 94 78.2 91.4 Z"/>
+    <path d="M36.6 89 Q50 97 63.4 89 L63.2 96 Q50 101.6 36.8 96 Z"/>
+    <ellipse cx="39" cy="147.6" rx="4.2" ry="4.4"/><ellipse cx="61" cy="147.6" rx="4.2" ry="4.4"/>
+    <path d="M34.2 190.4 L40.4 190.6 Q42.6 196 41 198.6 L32.6 198.6 Q31.6 195 34.2 190.4 Z"/><path d="M65.8 190.4 L59.6 190.6 Q57.4 196 59 198.6 L67.4 198.6 Q68.4 195 65.8 190.4 Z"/>`;
+  const FRONT_ONLY=["pecho","biceps","abdomen","cuadriceps","aductores","cuello"];
+  const BACK_ONLY=["espalda","lumbar","triceps","gluteos","isquios","abductores"];
+  function fig(map,hi,sec,idp){
+    let out=`<g class="bb">${base}</g>`;
+    for(const [k,paths] of Object.entries(map)){
+      const cls=hi.includes(k)?"bm on":sec.includes(k)?"bm sec":"bm";
+      out+=`<g class="${cls}">${paths.map(d=>`<path d="${d}"/><path d="${d}" transform="translate(100 0) scale(-1 1)"/>`).join("")}</g>`;
+    }
+    return out;
+  }
+  function views(m){return FRONT_ONLY.includes(m)?"f":BACK_ONLY.includes(m)?"b":"f"}
+  const REG={upper:"15 25 70 70",arms:"9 32 52 52",lower:"15 84 70 70",legs:"15 120 70 70",full:"-48 0 196 200"};
+  const REGM={pecho:"upper",espalda:"upper",hombros:"upper",trapecio:"upper",cuello:"upper",biceps:"arms",triceps:"arms",antebrazo:"arms",abdomen:"upper",lumbar:"lower",gluteos:"lower",abductores:"lower",aductores:"lower",cuadriceps:"lower",isquios:"lower",pantorrillas:"legs",cuerpo:"full",cardio:"full"};
+  const ALL=["pecho","hombros","biceps","abdomen","cuadriceps","espalda","triceps","gluteos","isquios","pantorrillas","trapecio","antebrazo","lumbar"];
+  return {
+    thumb(e,cls){const m=e.m,hi=m==="cuerpo"?ALL:m==="cardio"?[]:[m],sec=m==="cuerpo"||m==="cardio"?(m==="cardio"?ALL:[]):(e.sec||[]);
+      const v=views(m),vb=REG[REGM[m]||"full"];
+      return `<span class="exic ${cls||""}${m==="cardio"?" cardio":""}" aria-hidden="true"><svg viewBox="${vb}" class="bodysvg">${fig(v==="b"?B:F,hi,sec)}</svg></span>`},
+    big(e){const m=e.m,hi=m==="cuerpo"?ALL:m==="cardio"?[]:[m],sec=m==="cardio"?ALL:(e.sec||[]);
+      return `<div class="bodybig"><figure><svg viewBox="0 0 100 200" class="bodysvg">${fig(F,hi,sec)}</svg><figcaption>${tr("Frente","Front")}</figcaption></figure><figure><svg viewBox="0 0 100 200" class="bodysvg">${fig(B,hi,sec)}</svg><figcaption>${tr("Espalda","Back")}</figcaption></figure></div>`}
+  };
+})();
+function exIc(e,cls){return BODY.thumb(e,cls)}
+
 /* =====================================================================
    ENTRENO — registro de entrenamientos (estilo Hevy) integrado en Bocado
    ===================================================================== */
@@ -1851,7 +1910,7 @@ function renderTHist(){
   $("#viewTh").innerHTML=hdr(tr("Entreno","Training"),tr("Historial","History"))+`<div class="stack">${html||`<section class="card emptyc"><p>${tr("Aquí aparecerán tus entrenamientos terminados.","Your finished workouts will show up here.")}</p></section>`}</div>`;
 }
 function exRow(e,act){
-  return `<button class="exrow" data-t="${act||"exinfo"}" data-id="${e.id}"><span class="exic" style="--c:${MCOL[e.m]||"#8E8E93"}">${esc(mName(e.m).slice(0,2))}</span><span class="stx">${esc(e.name)}<small>${esc(mName(e.m))} · ${esc(eqName(e.eq))}</small></span><span class="exck">${IT.check}</span></button>`;
+  return `<button class="exrow" data-t="${act||"exinfo"}" data-id="${e.id}">${exIc(e,"")}<span class="stx">${esc(e.name)}<small>${esc(mName(e.m))} · ${esc(eqName(e.eq))}</small></span><span class="exck">${IT.check}</span></button>`;
 }
 function filterEx(q,m,eq){
   const toks=String(q||"").trim()?slug(q).split("-").filter(Boolean):[];
@@ -1928,6 +1987,40 @@ function openExPicker(onDone,multi,title){
   });
 }
 
+/* ---------------- vibración y logros ---------------- */
+function hapticsOn(){try{return localStorage.getItem(P+"haptics")!=="0"}catch(e){return true}}
+let _hapL=null;
+function haptic(kind){
+  if(!hapticsOn())return;
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  try{if(!ios&&navigator.vibrate){navigator.vibrate(kind==="success"?[25,70,25]:12);return}}catch(e){}
+  try{ // iPhone (iOS 18+): el interruptor nativo de Safari produce una vibración háptica
+    if(!_hapL){const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.id="hapSw";i.tabIndex=-1;i.style.cssText="position:fixed;left:-99px;opacity:0;pointer-events:none;width:1px;height:1px";
+      const l=document.createElement("label");l.htmlFor="hapSw";l.style.cssText="position:fixed;left:-99px;opacity:0;pointer-events:none";document.body.append(i,l);_hapL=l}
+    _hapL.click();if(kind==="success")setTimeout(()=>{try{_hapL.click()}catch(e){}},120);
+  }catch(e){}
+}
+function checkBeat(x,j,s,ty,ts){
+  if(s.t==="w")return null;
+  const name=exById(x.id).name,best=bestOf(x.id,ts);
+  const prev=(lastSetsOf(x.id,ts)||[]).filter(p=>p.t!=="w");const k=x.sets.slice(0,j+1).filter(z=>z.t!=="w").length-1;const pv=prev[k];
+  const kg=num(s.kg),r=num(s.r),sec=num(s.s);
+  if(ty==="w"&&best.kg>0&&kg>best.kg)return{t:tr("¡Nuevo récord de peso!","New weight record!"),d:`${fmtKg(kg)} ${KU} · ${name}`};
+  if(!pv)return null;
+  if(ty==="w"||ty==="b"){
+    if(kg>=num(pv.kg)&&r>num(pv.r))return{t:tr("¡Superaste tu marca!","You beat your mark!"),d:tr(`${r} reps (antes ${fmt(pv.r)})`,`${r} reps (last time ${fmt(pv.r)})`)+(kg?` · ${fmtKg(kg)} ${KU}`:"")};
+    if(kg>num(pv.kg)&&r>=num(pv.r))return{t:tr("¡Más peso que la vez anterior!","More weight than last time!"),d:`${fmtKg(kg)} ${KU} (${tr("antes","before")} ${fmtKg(num(pv.kg))}) · ${r} reps`};
+  }
+  if((ty==="d"||ty==="wd")&&sec>num(pv.s))return{t:tr("¡Superaste tu marca!","You beat your mark!"),d:`${secTxt(sec)} (${tr("antes","before")} ${secTxt(pv.s)})`};
+  return null;
+}
+function showAch(a){
+  let el=document.getElementById("achBan");if(el)el.remove();
+  el=document.createElement("div");el.id="achBan";el.className="achban";el.setAttribute("role","status");
+  el.innerHTML=`<span class="achic">${IT.trophy}</span><span><b>${esc(a.t)}</b><small>${esc(a.d)}</small></span>`;
+  document.body.appendChild(el);setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),400)},2800);
+}
+
 /* ---------------- pantalla completa (rutina / entrenamiento) ---------------- */
 function ov(){let o=document.getElementById("tov");if(!o){o=document.createElement("div");o.id="tov";o.className="tov";o.hidden=true;document.body.appendChild(o);
   o.addEventListener("input",ovInput);o.addEventListener("change",ovInput);o.addEventListener("click",ovClick)}return o}
@@ -1945,7 +2038,7 @@ function drawRoutine(){
   <div class="tovbody">
     <input class="input big" data-f="rname" placeholder="${tr("Nombre de la rutina","Routine name")}" value="${esc(r.name)}">
     ${r.ex.map((x,i)=>{const e=exById(x.id);return `<section class="card edex">
-      <div class="spread"><button class="exname" data-t="exinfo" data-id="${x.id}"><span class="exic sm" style="--c:${MCOL[e.m]}">${esc(mName(e.m).slice(0,2))}</span>${esc(e.name)}</button>
+      <div class="spread"><button class="exname" data-t="exinfo" data-id="${x.id}">${exIc(e,"sm")}${esc(e.name)}</button>
         <div class="row" style="gap:4px"><button class="iconbtn sm" data-t="ed-up" data-i="${i}" ${i?"":"disabled"} aria-label="${tr("Subir","Move up")}">↑</button><button class="iconbtn sm" data-t="ed-down" data-i="${i}" ${i<r.ex.length-1?"":"disabled"} aria-label="${tr("Bajar","Move down")}">↓</button><button class="iconbtn sm" data-t="ed-rm" data-i="${i}" aria-label="${tr("Quitar","Remove")}">✕</button></div></div>
       <div class="edrow"><span>${tr("Series","Sets")}</span><div class="pm"><button data-t="ed-sets" data-i="${i}" data-d="-1">−</button><b>${x.sets.length}</b><button data-t="ed-sets" data-i="${i}" data-d="1">+</button></div></div>
       <div class="edrow"><span>${tr("Descanso","Rest")}</span><button class="tlink" data-t="ed-rest" data-i="${i}">${x.rest?secTxt(x.rest):tr("Sin descanso","Off")}</button></div>
@@ -1984,7 +2077,7 @@ function drawWorkout(){
     ${w.ex.map((x,i)=>{const e=exById(x.id),ty=e.ty,prev=lastSetsOf(x.id,w.start)||[];let n=0;
       const cols=ty==="d"?[tr("Tiempo","Time")]:ty==="wd"?[KU,tr("Tiempo","Time")]:ty==="b"?["+"+KU,"Reps"]:[KU,"Reps"];
       return `<section class="woex" data-i="${i}">
-        <div class="spread"><button class="exname" data-t="exinfo" data-id="${x.id}"><span class="exic sm" style="--c:${MCOL[e.m]}">${esc(mName(e.m).slice(0,2))}</span>${esc(e.name)}</button><button class="iconbtn sm" data-t="wo-exmenu" data-i="${i}" aria-label="${tr("Opciones","Options")}">${IT.more}</button></div>
+        <div class="spread"><button class="exname" data-t="exinfo" data-id="${x.id}">${exIc(e,"sm")}${esc(e.name)}</button><button class="iconbtn sm" data-t="wo-exmenu" data-i="${i}" aria-label="${tr("Opciones","Options")}">${IT.more}</button></div>
         <input class="wonote" data-f="xnote" data-i="${i}" placeholder="${tr("Agregar nota","Add note")}" value="${esc(x.note||"")}">
         <button class="restlbl" data-t="wo-rest" data-i="${i}">${IT.clock}${tr("Descanso","Rest")}: ${x.rest?secTxt(x.rest):tr("apagado","off")}</button>
         <div class="stbl c${cols.length}"><span>${tr("Serie","Set")}</span><span>${tr("Anterior","Previous")}</span>${cols.map(c=>`<span>${esc(c)}</span>`).join("")}<span>RPE</span><span>${IT.check}</span>
@@ -2073,7 +2166,7 @@ function ovClick(e){
       if(s.kg===""&&pv&&pv.kg!==undefined)s.kg=pv.kg;if(s.r===""&&pv&&pv.r!==undefined)s.r=pv.r;if(s.s===""&&pv&&pv.s!==undefined)s.s=pv.s;
       const valid=ty==="d"?num(s.s)>0:ty==="wd"?num(s.s)>0:num(s.r)>0;
       if(!valid){toast(ty==="d"||ty==="wd"?tr("Ingresa el tiempo","Enter the time"):tr("Ingresa las repeticiones","Enter the reps"));return}
-      s.done=true;startRest(x.rest);
+      s.done=true;const ach=checkBeat(x,j,s,ty,w.start);if(ach){haptic("success");showAch(ach)}else haptic();startRest(x.rest);
     }else s.done=false;
     saveActive();drawWorkout();return}
   if(t==="wo-copy"){const x=w.ex[i],s=x.sets[j];const prev=(lastSetsOf(x.id,w.start)||[]).filter(p=>p.t!=="w");const k=x.sets.slice(0,j+1).filter(z=>z.t!=="w").length-1;const pv=prev[k];if(pv){s.kg=pv.kg??"";s.r=pv.r??"";s.s=pv.s??"";saveActive();drawWorkout()}return}
@@ -2141,26 +2234,50 @@ function finishSave(){
 }
 
 /* ---------------- detalle de ejercicio ---------------- */
+function exDesc(e){
+  const sec=(e.sec||[]).filter(k=>k!=="cardio").map(k=>mName(k).toLowerCase());
+  const hint={maquina:tr("La máquina guía el recorrido: ideal para acercarte al fallo con seguridad.","The machine guides the path: great for training close to failure safely."),polea:tr("La polea mantiene la tensión constante en todo el recorrido.","The cable keeps constant tension through the whole range."),mancuerna:tr("Las mancuernas dan más rango de movimiento y trabajan cada lado por separado.","Dumbbells give more range of motion and work each side separately."),barra:tr("Con barra puedes mover más peso y progresar de a poco.","A barbell lets you move more weight and progress gradually."),smith:tr("La Smith guía la barra: más estable que el peso libre.","The Smith machine guides the bar: more stable than free weights."),corporal:tr("Usa tu peso corporal; agrega lastre cuando te quede fácil.","Uses your bodyweight; add weight once it gets easy."),barraz:tr("La barra Z reduce la tensión en las muñecas.","The EZ bar reduces wrist strain."),kettlebell:tr("La kettlebell exige estabilidad y control.","The kettlebell demands stability and control."),banda:tr("La banda aumenta la resistencia al final del recorrido.","The band adds resistance toward the end of the range.")}[e.eq]||"";
+  if(e.m==="cardio")return tr("Ejercicio cardiovascular: mejora tu resistencia y ayuda a la recuperación. Regístralo por tiempo.","Cardio exercise: improves endurance and helps recovery. Log it by time.");
+  return `${tr("Trabaja principalmente","Mainly works")} ${e.m==="cuerpo"?tr("todo el cuerpo","the whole body"):mName(e.m).toLowerCase()}${sec.length?tr(", con ayuda de ",", with help from ")+sec.join(", "):""}. ${hint}`;
+}
 function openExInfo(id){
   const e=exById(id),ty=e.ty;
-  const hist=[];T.workouts.forEach(w=>w.ex.filter(x=>x.id===id).forEach(x=>hist.push({ts:w.start,sets:x.sets.filter(s=>s.done)})));
+  const hist=[];T.workouts.forEach(w=>w.ex.filter(x=>x.id===id).forEach(x=>{const ss=x.sets.filter(s=>s.done);if(ss.length)hist.push({ts:w.start,sets:ss})}));
   const b=bestOf(id);
-  const pts=hist.map(h=>({ts:h.ts,v:ty==="w"?Math.max(...h.sets.map(s=>e1rm(num(s.kg),num(s.r)))):ty==="b"?Math.max(...h.sets.map(s=>num(s.r))):Math.max(...h.sets.map(s=>num(s.s)))})).filter(p=>p.v>0);
-  let chart="";
-  if(pts.length>=2){const W=320,H=110,mn=Math.min(...pts.map(p=>p.v)),mx=Math.max(...pts.map(p=>p.v)),rg=Math.max(1,mx-mn),x0=pts[0].ts,x1=pts[pts.length-1].ts;
-    const X=ts=>6+(ts-x0)/Math.max(1,x1-x0)*(W-12),Y=v=>10+(1-(v-mn)/rg)*(H-28);
-    chart=`<svg viewBox="0 0 ${W} ${H}" class="wsvg"><path d="${pts.map((p,i)=>(i?"L":"M")+X(p.ts).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ")}" class="wline"/>${pts.map(p=>`<circle cx="${X(p.ts).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3" class="wpt"/>`).join("")}<text x="6" y="${H-3}" class="wax">${esc(new Intl.DateTimeFormat(LOC,{day:"numeric",month:"short"}).format(new Date(x0)).replace(".",""))}</text><text x="${W-6}" y="${H-3}" text-anchor="end" class="wax">${esc(new Intl.DateTimeFormat(LOC,{day:"numeric",month:"short"}).format(new Date(x1)).replace(".",""))}</text></svg>
-      <p class="foot" style="text-align:center">${ty==="w"?tr("1RM estimado por sesión","Estimated 1RM per session"):ty==="b"?tr("Máximo de repeticiones por sesión","Max reps per session"):tr("Mayor tiempo por sesión","Longest time per session")}</p>`}
-  const stats=ty==="w"?[[tr("Mejor peso","Heaviest"),b.kg?fmtKg(b.kg)+" "+KU:"—"],[tr("1RM estimado","Est. 1RM"),b.rm?fmtKg(b.rm)+" "+KU:"—"],[tr("Mejor serie","Best set"),b.vol?fmt(kgOut(b.vol))+" "+KU:"—"]]
-    :ty==="b"?[[tr("Más reps","Most reps"),b.reps||"—"],[tr("Lastre máx.","Max added"),b.kg?fmtKg(b.kg)+" "+KU:"—"],[tr("Sesiones","Sessions"),hist.length]]
-    :[[tr("Más tiempo","Longest"),b.dur?secTxt(b.dur):"—"],[tr("Sesiones","Sessions"),hist.length],["",""]];
-  openSheet(`<div class="exhead"><span class="exic lg" style="--c:${MCOL[e.m]}">${esc(mName(e.m).slice(0,2))}</span><div><h2>${esc(e.name)}</h2><p class="muted" style="font-size:15px">${esc(mName(e.m))}${e.sec&&e.sec.length?" · "+e.sec.map(mName).join(", "):""} · ${esc(eqName(e.eq))}</p></div></div>
-    <div class="tstats" style="margin-top:14px">${stats.filter(s=>s[0]).map(([l,v])=>`<div><span>${l}</span><b style="font-size:20px">${v}</b></div>`).join("")}</div>
-    ${chart?`<div style="margin-top:12px">${chart}</div>`:""}
-    <div class="label sl" style="margin:16px 0 6px">${tr("Historial","History")}</div>
-    ${hist.length?`<div class="list">${hist.slice().reverse().slice(0,12).map(h=>`<div class="li" style="display:block"><div class="muted" style="font-size:13px">${esc(cap1(new Intl.DateTimeFormat(LOC,{weekday:"short",day:"numeric",month:"short"}).format(new Date(h.ts)).replace(/\./g,"")))}</div><div style="font-size:15px;margin-top:2px">${h.sets.map(s=>`${s.t!=="n"?`<span class="sno t-${s.t} xs">${s.t.toUpperCase()}</span>`:""}${esc(prevTxt(s,ty))}${s.rpe?` <span class="rpetag" style="--rc:${RPEC[s.rpe]}">@${rpeTxt(s.rpe)}</span>`:""}`).join(" · ")}</div></div>`).join("")}</div>`:`<p class="muted" style="font-size:15px">${tr("Todavía no lo has registrado.","You haven't logged it yet.")}</p>`}
-    ${e.custom?`<button class="btn danger" id="exDel" style="margin-top:14px">${tr("Eliminar ejercicio","Delete exercise")}</button>`:""}`,root=>{
-    const d=root.querySelector("#exDel");if(d)d.addEventListener("click",()=>{T.custom=T.custom.filter(c=>c.id!==id);trSave("custom");_exMap=null;closeSheet();render()});
+  const MET=ty==="w"?[["kg",tr("Mejor peso","Heaviest weight")],["rm",tr("1RM estimado","One rep max")],["vol",tr("Mejor serie","Best set")]]:ty==="b"?[["reps",tr("Más reps","Most reps")]]:[["dur",tr("Más tiempo","Longest time")]];
+  const val=(h,k)=>{const w=h.sets.filter(s=>s.t!=="w");const a=w.length?w:h.sets;return Math.max(...a.map(s=>k==="kg"?num(s.kg):k==="rm"?e1rm(num(s.kg),num(s.r)):k==="vol"?num(s.kg)*num(s.r):k==="reps"?num(s.r):num(s.s)))};
+  const fmtV=(k,v)=>k==="reps"?fmt(v)+" reps":k==="dur"?secTxt(v):fmt1(kgOut(v))+" "+KU;
+  const dd=ts=>new Intl.DateTimeFormat(LOC,{day:"numeric",month:"short"}).format(new Date(ts)).replace(".","");
+  let met=MET[0][0],tab="sum";
+  const chart=()=>{
+    const pts=hist.map(h=>({ts:h.ts,v:val(h,met)})).filter(p=>p.v>0);
+    if(!pts.length)return `<div class="wempty">${tr("Registra este ejercicio para ver tu progreso.","Log this exercise to see your progress.")}</div>`;
+    const last=pts[pts.length-1];
+    let svg="";
+    if(pts.length>=2){const W=320,H=130,mn=Math.min(...pts.map(p=>p.v)),mx=Math.max(...pts.map(p=>p.v)),pad=Math.max((mx-mn)*0.15,mx*0.03||1),lo=mn-pad,hi=mx+pad,x0=pts[0].ts,x1=last.ts;
+      const X=ts=>8+(ts-x0)/Math.max(1,x1-x0)*(W-16),Y=v=>8+(1-(v-lo)/(hi-lo))*(H-30);
+      svg=`<svg viewBox="0 0 ${W} ${H}" class="wsvg"><line x1="0" x2="${W}" y1="${Y(mx).toFixed(1)}" y2="${Y(mx).toFixed(1)}" class="wgrid"/><line x1="0" x2="${W}" y1="${Y(mn).toFixed(1)}" y2="${Y(mn).toFixed(1)}" class="wgrid"/><path d="${pts.map((p,i)=>(i?"L":"M")+X(p.ts).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ")}" class="wline"/>${pts.map(p=>`<circle cx="${X(p.ts).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3.2" class="wlast"/>`).join("")}<text x="8" y="${H-4}" class="wax">${esc(dd(x0))}</text><text x="${W-8}" y="${H-4}" text-anchor="end" class="wax">${esc(dd(x1))}</text></svg>`}
+    return `<div class="exval"><b>${fmtV(met,last.v)}</b><span>${esc(dd(last.ts))}</span></div>${svg}`;
+  };
+  const sum=()=>`<div class="bodypanel">${BODY.big(e)}</div>
+    <h2 style="margin-top:14px">${esc(e.name)}</h2>
+    <p class="exmeta">${tr("Principal","Primary")}: ${esc(mName(e.m))}</p>
+    ${e.sec&&e.sec.length?`<p class="exmeta">${tr("Secundarios","Secondary")}: ${e.sec.map(mName).map(esc).join(", ")}</p>`:""}
+    <p class="exmeta">${tr("Equipo","Equipment")}: ${esc(eqName(e.eq))}</p>
+    <p class="exdesc">${esc(exDesc(e))}</p>
+    <div id="exChart" style="margin-top:16px">${chart()}</div>
+    ${MET.length>1?`<div class="chips catchips hscroll" style="margin-top:10px">${MET.map(([k,l])=>`<button class="chip" data-met="${k}" aria-pressed="${k===met}">${l}</button>`).join("")}</div>`:""}
+    <h3 class="exh3">${tr("Récords personales","Personal records")}</h3>
+    <div class="card sg prs">${(ty==="w"?[[tr("Mejor peso","Heaviest weight"),b.kg?fmtV("kg",b.kg):"—"],[tr("1RM estimado","Est. 1RM"),b.rm?fmtV("rm",b.rm):"—"],[tr("Mejor serie (volumen)","Best set (volume)"),b.vol?fmtV("vol",b.vol):"—"]]:ty==="b"?[[tr("Más reps","Most reps"),b.reps?fmt(b.reps):"—"],[tr("Lastre máximo","Max added weight"),b.kg?fmtV("kg",b.kg):"—"]]:[[tr("Más tiempo","Longest time"),b.dur?secTxt(b.dur):"—"]]).map(([l,v])=>`<div class="srow static"><span class="pr">${IT.trophy}</span><span class="stx">${l}</span><span class="sval prv">${v}</span></div>`).join("")}</div>
+    ${e.custom?`<button class="btn danger" id="exDel" style="margin-top:14px">${tr("Eliminar ejercicio","Delete exercise")}</button>`:""}`;
+  const histH=()=>hist.length?hist.slice().reverse().map(h=>{let n=0;return `<div class="card exhist"><div class="muted" style="font-size:13px">${esc(cap1(new Intl.DateTimeFormat(LOC,{weekday:"long",day:"numeric",month:"short"}).format(new Date(h.ts)).replace(/\./g,"")))}</div>${h.sets.map(s=>{if(s.t!=="w")n++;return `<div class="wdset"><span class="sno t-${s.t}">${setLabel(s,n)}</span><span>${esc(prevTxt(s,ty))}</span>${s.rpe?`<span class="rpetag" style="--rc:${RPEC[s.rpe]}">RPE ${rpeTxt(s.rpe)}</span>`:""}</div>`}).join("")}</div>`}).join(""):`<p class="muted" style="font-size:15px;margin-top:12px">${tr("Todavía no lo has registrado.","You haven't logged it yet.")}</p>`;
+  openSheet(`<div class="seg extabs"><button data-tab2="sum" aria-pressed="true">${tr("Resumen","Summary")}</button><button data-tab2="hist" aria-pressed="false">${tr("Historial","History")} ${hist.length?`(${hist.length})`:""}</button></div><div id="exBody">${sum()}</div>`,root=>{
+    const wire=()=>{
+      root.querySelectorAll("[data-met]").forEach(c=>c.addEventListener("click",()=>{met=c.dataset.met;root.querySelector("#exChart").innerHTML=chart();root.querySelectorAll("[data-met]").forEach(x=>x.setAttribute("aria-pressed",x===c))}));
+      const d=root.querySelector("#exDel");if(d)d.addEventListener("click",()=>{T.custom=T.custom.filter(c=>c.id!==id);trSave("custom");_exMap=null;closeSheet();render()});
+    };
+    root.querySelectorAll("[data-tab2]").forEach(t=>t.addEventListener("click",()=>{tab=t.dataset.tab2;root.querySelectorAll("[data-tab2]").forEach(x=>x.setAttribute("aria-pressed",x===t));root.querySelector("#exBody").innerHTML=tab==="sum"?sum():histH();wire()}));
+    wire();
   });
 }
 function openExNew(after){
@@ -2180,7 +2297,7 @@ function openWorkoutDetail(id){
   openSheet(`<h2>${esc(w.name)}</h2><p class="muted" style="font-size:15px">${esc(cap1(new Intl.DateTimeFormat(LOC,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}).format(new Date(w.start))))}</p>
     <div class="tstats" style="margin-top:12px"><div><span>${tr("Duración","Duration")}</span><b>${durTxt(w.end-w.start)}</b></div><div><span>${tr("Volumen","Volume")}</span><b>${fmt(kgOut(s.vol))}</b><small>${KU}</small></div><div><span>${tr("Series","Sets")}</span><b>${s.sets}</b></div></div>
     ${(w.prs||[]).length?`<div class="prlist">${w.prs.map(p=>`<div class="prrow"><span class="pr">${IT.trophy}</span><span><b>${esc(exById(p.ex).name)}</b><small>${esc(p.label)}</small></span></div>`).join("")}</div>`:""}
-    ${w.ex.map(x=>{const e=exById(x.id);let n=0;return `<div class="wdex"><button class="exname" data-t2="exinfo" data-id="${x.id}"><span class="exic sm" style="--c:${MCOL[e.m]}">${esc(mName(e.m).slice(0,2))}</span>${esc(e.name)}</button>${x.note?`<p class="muted" style="font-size:13px;margin:2px 0 4px">${esc(x.note)}</p>`:""}${x.sets.map(z=>{if(z.t!=="w")n++;return `<div class="wdset"><span class="sno t-${z.t}">${setLabel(z,n)}</span><span>${esc(prevTxt(z,e.ty))}</span>${z.rpe?`<span class="rpetag" style="--rc:${RPEC[z.rpe]}">RPE ${rpeTxt(z.rpe)}</span>`:""}</div>`}).join("")}</div>`}).join("")}
+    ${w.ex.map(x=>{const e=exById(x.id);let n=0;return `<div class="wdex"><button class="exname" data-t2="exinfo" data-id="${x.id}">${exIc(e,"sm")}${esc(e.name)}</button>${x.note?`<p class="muted" style="font-size:13px;margin:2px 0 4px">${esc(x.note)}</p>`:""}${x.sets.map(z=>{if(z.t!=="w")n++;return `<div class="wdset"><span class="sno t-${z.t}">${setLabel(z,n)}</span><span>${esc(prevTxt(z,e.ty))}</span>${z.rpe?`<span class="rpetag" style="--rc:${RPEC[z.rpe]}">RPE ${rpeTxt(z.rpe)}</span>`:""}</div>`}).join("")}</div>`}).join("")}
     <div class="stack" style="margin-top:14px"><button class="btn" id="wdAgain">${tr("Repetir este entrenamiento","Repeat this workout")}</button><button class="btn ghost" id="wdRt">${tr("Guardar como rutina","Save as routine")}</button><button class="btn danger" id="wdDel">${tr("Eliminar","Delete")}</button></div>`,root=>{
     root.querySelectorAll("[data-t2=exinfo]").forEach(b=>b.addEventListener("click",()=>openExInfo(b.dataset.id)));
     root.querySelector("#wdAgain").addEventListener("click",()=>{closeSheet();startWorkout({id:w.routineId,name:w.name,ex:w.ex.map(x=>({id:x.id,rest:x.rest,note:x.note,sets:x.sets.map(z=>({t:z.t}))}))})});
@@ -2190,7 +2307,7 @@ function openWorkoutDetail(id){
 }
 function openRoutineMenu(id){
   const r=T.routines.find(x=>x.id===id);if(!r)return;
-  openSheet(`<h2>${esc(r.name)}</h2><ul class="rlist">${r.ex.map(x=>`<li><span class="exic sm" style="--c:${MCOL[exById(x.id).m]}">${esc(mName(exById(x.id).m).slice(0,2))}</span><span>${x.sets.length} × ${esc(exById(x.id).name)}</span></li>`).join("")}</ul>
+  openSheet(`<h2>${esc(r.name)}</h2><ul class="rlist">${r.ex.map(x=>`<li>${exIc(exById(x.id),"sm")}<span>${x.sets.length} × ${esc(exById(x.id).name)}</span></li>`).join("")}</ul>
     <div class="stack" style="margin-top:14px"><button class="btn" id="rmS">${IT.play} ${tr("Empezar rutina","Start routine")}</button><div class="grid2"><button class="btn ghost" id="rmE">${tr("Editar","Edit")}</button><button class="btn ghost" id="rmD">${tr("Duplicar","Duplicate")}</button></div></div>`,root=>{
     root.querySelector("#rmS").addEventListener("click",()=>{closeSheet();startWorkout(r)});
     root.querySelector("#rmE").addEventListener("click",()=>{closeSheet();openRoutineEditor(r)});
@@ -2251,6 +2368,7 @@ document.addEventListener("click",e=>{
   if(a==="set-import"){openImport();return}
   if(a==="set-update"){checkUpdate();return}
   if(a==="set-wipe"){openWipe();return}
+  if(a==="set-hap"){const on=!hapticsOn();try{localStorage.setItem(P+"haptics",on?"1":"0")}catch(e){}el.setAttribute("aria-pressed",on);if(on)haptic("success");return}
   if(a==="onb"){startOnb();return}
   if(a==="scan"){startScanner();return}
   if(a==="scanStop"){stopScanner();return}
