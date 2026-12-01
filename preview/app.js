@@ -488,16 +488,19 @@ function renderHoy(){
     <div class="stack">${hero}${water}<section class="meals">${meals}</section>
     ${!isToday?`<button class="btn ghost" data-act="gotoday">${tr("Volver a hoy","Back to today")}</button>`:""}</div>`;
 }
+let _avN=0;
 function avatarSVG(o){
-  /* figura anatómica de pie (Workout Guide · Everkinetic, CC BY-SA 4.0); el ancho sigue tu IMC */
+  /* silueta humana de pie (derivada de Workout Guide · Everkinetic, CC BY-SA 4.0); el ancho sigue tu IMC */
   const h=o.height||170,w=o.weight||22*Math.pow(h/100,2);
   const bmi=w/Math.pow(h/100,2);
-  const k=Math.max(.8,Math.min(1.45,1+(bmi-22)*0.05))*(o.muscle?1.06:1);
-  const cx=72,top=12,bot=216,fh=bot-top,fw=fh*0.35*k;
+  const k=Math.max(.8,Math.min(1.45,1+(bmi-22)*0.05))*(o.muscle?1.05:1);
+  const cx=72,top=12,bot=216,fh=bot-top,fw=fh*0.384*k,x=(cx-fw/2).toFixed(1),id="av"+(++_avN);
   const ruler=o.ruler!==false?Array.from({length:11},(_,i)=>{const y=top+i*fh/10,long=i%5===0;return `<line x1="8" x2="${long?20:15}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--muted)" stroke-width="1"/>`}).join("")+`<line x1="8" x2="8" y1="${top}" y2="${bot}" stroke="var(--muted)" stroke-width="1"/><text x="22" y="10" font-family="-apple-system,system-ui,sans-serif" font-size="9" fill="var(--muted)">${o.height?esc(fmtH(o.height)):""}</text>`:"";
   return `<svg viewBox="0 0 132 240" role="img" aria-label="${esc(o.aria||tr("Figura proporcional a tu peso y altura","Figure proportional to your weight and height"))}">
+    <defs><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="132" height="240"><image href="ex/body-mask.png" x="${x}" y="${top}" width="${fw.toFixed(1)}" height="${fh}" preserveAspectRatio="none"/></mask>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--fig1)"/><stop offset="1" style="stop-color:var(--fig2)"/></linearGradient></defs>
     ${ruler}
-    <image class="avfig${o.dim?" dim":""}" href="ex/body-front.svg" x="${(cx-fw/2).toFixed(1)}" y="${top}" width="${fw.toFixed(1)}" height="${fh}" preserveAspectRatio="none"/>
+    <rect class="avfig${o.dim?" dim":""}" x="${x}" y="${top}" width="${fw.toFixed(1)}" height="${fh}" fill="url(#${id}g)" mask="url(#${id}m)"/>
     <line x1="30" x2="120" y1="218" y2="218" stroke="var(--line)" stroke-width="2"/>
     <text x="${cx}" y="234" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-size="10" fill="var(--muted)">${esc(o.label!=null?o.label:(o.weight?fmtW(o.weight):"— "+wUnit))}</text>
   </svg>`;

@@ -903,10 +903,11 @@ body.hasmini .spacedots{bottom:calc(env(safe-area-inset-bottom) + 162px)}
 @media (prefers-color-scheme: dark){:root[data-skin="cristal"]:not([data-theme="light"]) :is(.card,.meal,.woex,.wtop > div,.figpanel,.pick,.nav .in,.iconbtn,.spacedots,.toast){-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);box-shadow:inset 0 1px 0 var(--g-top),0 10px 30px rgba(0,0,0,.35)!important}}
 :root[data-skin="cristal"] .sheet :is(.card,.pick,.figpanel){border:0!important;background:var(--soft)!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none!important}
 
-/* figura anatómica del perfil */
-.avfig{opacity:.88}.avfig.dim{opacity:.38}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .avfig{filter:invert(1)}}
-:root[data-theme="dark"] .avfig{filter:invert(1)}
+/* silueta del perfil */
+:root{--fig1:#646974;--fig2:#3B3F48}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--fig1:#E6E8EC;--fig2:#AEB2BB}}
+:root[data-theme="dark"]{--fig1:#E6E8EC;--fig2:#AEB2BB}
+.avfig.dim{opacity:.4}
 .pvbar{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:center;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 4px) 10px 4px;background:rgba(20,20,22,.78);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:rgba(255,255,255,.86);font:600 10px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .pvbar button{font:inherit;letter-spacing:.02em;text-transform:none;font-size:11px;border:0;background:rgba(255,255,255,.16);border-radius:99px;padding:3px 9px;color:#fff}
 body{padding-top:calc(env(safe-area-inset-top) + 26px)}
@@ -963,7 +964,7 @@ body{padding-top:calc(env(safe-area-inset-top) + 26px)}
 <div id="sheet" class="sheet" role="dialog" aria-modal="true" hidden><div class="in"><div class="grab"></div><div id="sheetBody"></div></div></div>
 
 <script src="zxing.min.js" defer></script>
-<script src="preview.js?v=1796147315"></script>
-<script src="app.js?v=1796147315" defer></script>
+<script src="preview.js?v=1796147979"></script>
+<script src="app.js?v=1796147979" defer></script>
 </body>
 </html>
