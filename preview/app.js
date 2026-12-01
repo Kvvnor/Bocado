@@ -39,7 +39,7 @@ const MEAL_NAME=Object.fromEntries(MEALS);
 const ACT=[[1.2,"Sedentario"],[1.375,"Ligero (1–3 entrenos)"],[1.55,"Moderado (3–5 entrenos)"],[1.725,"Alto (6–7 entrenos)"]];
 const GOALS=[[-400,"Bajar de peso (−400 kcal)"],[0,"Mantener"],[300,"Subir de peso (+300 kcal)"],[500,"Subir rápido (+500 kcal)"]];
 const DEF_PROFILE={name:"",sex:null,age:null,height:null,weight:null,glass:null,weights:[],onboarded:false};
-const APP_VERSION="0.4.0";
+const APP_VERSION="1.0.0";
 const OFF_FIELDS="code,product_name,product_name_es,product_name_en,generic_name,generic_name_es,generic_name_en,brands,serving_quantity,nutriments";
 const S={profile:{...DEF_PROFILE},foods:{},days:{},wlog:{},date:dstr(new Date()),tab:"hoy",addMeal:null,pendingCode:null};
 
@@ -418,9 +418,7 @@ function dateTitle(d){
 }
 /* color del anillo de calorías: gris → amarillo → verde (meta cumplida) → rojo (te pasaste); tonos según el estilo */
 const RINGP={actual:{l:{Y:[45,100,44],G:[135,63,42],R:[3,100,57],Gr:[3,57]},d:{Y:[50,100,52],G:[135,64,50],R:[3,100,61],Gr:[3,57]}},
-  cristal:{l:{Y:[40,70,52],G:[150,34,44],R:[4,62,56],Gr:[6,62]},d:{Y:[42,68,60],G:[150,32,56],R:[4,66,64],Gr:[5,50]}},
-  grafito:{l:{Y:[40,42,50],G:[140,18,44],R:[5,44,52],Gr:[3,70]},d:{Y:[40,40,62],G:[140,18,60],R:[5,46,62],Gr:[3,42]}},
-  perla:{l:{Y:[36,48,54],G:[110,18,48],R:[10,44,54],Gr:[8,72]},d:{Y:[36,44,62],G:[110,16,60],R:[10,46,62],Gr:[6,42]}}};
+  cristal:{l:{Y:[40,70,52],G:[150,34,44],R:[4,62,56],Gr:[6,62]},d:{Y:[42,68,60],G:[150,32,56],R:[4,66,64],Gr:[5,50]}}};
 function kcalColor(pct){
   const dark=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;
   const pal=RINGP[document.documentElement.dataset.skin]||RINGP.actual,q=dark?pal.d:pal.l;
@@ -1604,7 +1602,6 @@ function renderAjustes(){
         ${srow("set-lang",IC.globe,"t1",tr("Idioma","Language"),langNow)}
         ${srow("set-units",IC.ruler,"t2",tr("Unidades","Units"),unitsNow)}
         ${srow("set-glass",IC.drop,"t3",tr("Tamaño del vaso","Glass size"),glass)}
-        ${srow("set-skin",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>',"t2",tr("Estilo","Style"),skinName())}
         <button class="srow" data-act="set-hap" aria-pressed="${hapticsOn()}"><span class="sic t6" style="background:#FF9F0A">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6M2 11v2M22 11v2"/></svg>'}</span><span class="stx">${tr("Vibración","Vibration")}<small>${tr("Al superar tus marcas en el entreno","When you beat your marks while training")}</small></span><span class="iosw"></span></button>
       </section></div>
       <div><span class="label sl">${tr("Inteligencia artificial","Artificial intelligence")}</span><section class="card sg">
@@ -2397,7 +2394,6 @@ document.addEventListener("click",e=>{
   if(a==="set-lang"){openPicker(tr("Idioma","Language"),LANGS(),langPref(),v=>{if(v!==langPref())setLang(v);else closeSheet()});return}
   if(a==="set-units"){openPicker(tr("Unidades","Units"),UNITSO(),unitsPref(),v=>{if(v!==unitsPref())setUnits(v);else closeSheet()});return}
   if(a==="set-glass"){openPicker(tr("Tamaño del vaso","Glass size"),GLASSES().map(([v,l])=>[v,l,""]),S.profile.glass||(IMP?237:250),v=>{S.profile.glass=Number(v);saveProfile();closeSheet();render()},tr("Cada toque en el registro de agua suma un vaso de este tamaño.","Each tap in the water tracker adds one glass of this size."));return}
-  if(a==="set-skin"){openPicker(tr("Estilo","Style"),SKINS(),skinPref(),v=>{closeSheet();if(v!==skinPref())setSkin(v)});return}
   if(a==="set-how"){openHow();return}
   if(a==="set-credits"){openCredits();return}
   if(a==="set-import"){openImport();return}
@@ -2620,14 +2616,25 @@ document.addEventListener("touchend",e=>{
   if(quick&&e.touches.length===0&&!e.target.closest("button:not([disabled]),a[href],label,input,select,textarea,[data-act]:not([disabled]),[data-o]"))e.preventDefault();
 },{passive:false});
 
-/* ---------- estilos visuales (pruebas) ---------- */
-const SKINS=()=>[["cristal","Cristal",tr("Vidrio líquido sobre un fondo plateado","Liquid glass over a silver backdrop")],["grafito","Grafito",tr("Grises y negro, minimalista","Grays and black, minimal")],["perla","Perla",tr("Tonos cálidos y tipografía editorial","Warm tones and editorial type")],["actual",tr("Clásico","Classic"),tr("El estilo anterior","The previous style")]];
-function skinPref(){const v=lsGet("skin");return SKINS().some(s=>s[0]===v)?v:"cristal"}
-function skinName(){return (SKINS().find(s=>s[0]===skinPref())||[])[1]}
-function applySkin(){document.documentElement.dataset.skin=skinPref();
+/* ---------- estilo Cristal: vidrio líquido que reacciona al movimiento ---------- */
+function applySkin(){document.documentElement.dataset.skin="cristal";
   try{const bg=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute("content",bg))}catch(e){}}
-function setSkin(k){lsSet("skin",k);applySkin();render()}
-window.__nextSkin=()=>{const l=SKINS(),i=l.findIndex(s=>s[0]===skinPref()),n=l[(i+1)%l.length];setSkin(n[0]);toast(tr("Estilo: ","Style: ")+n[1])};
+function initGlassMotion(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const R=document.documentElement;let tx=.3,ty=.18,cx=tx,cy=ty,ox=.3,oy=.18,raf=0;
+  const step=()=>{cx+=(tx-cx)*.14;cy+=(ty-cy)*.14;
+    R.style.setProperty("--lx",(cx*100).toFixed(1)+"%");R.style.setProperty("--ly",(cy*100).toFixed(1)+"%");
+    R.style.setProperty("--la",(120+(cx-.5)*110).toFixed(0)+"deg");
+    R.style.setProperty("--px",((.5-cx)*28).toFixed(1)+"px");R.style.setProperty("--py",((.5-cy)*28).toFixed(1)+"px");
+    raf=Math.abs(tx-cx)+Math.abs(ty-cy)>.002?requestAnimationFrame(step):0};
+  const go=()=>{if(!raf)raf=requestAnimationFrame(step)};
+  const sc=()=>Math.sin((window.scrollY||0)/420)*.12;
+  window.addEventListener("deviceorientation",e=>{if(e.gamma==null)return;ox=Math.max(0,Math.min(1,.5+e.gamma/40));oy=Math.max(0,Math.min(1,.5+(e.beta-50)/45));tx=ox;ty=Math.max(0,Math.min(1,oy+sc()));go()});
+  window.addEventListener("scroll",()=>{ty=Math.max(0,Math.min(1,oy+sc()));go()},{passive:true});
+  const ask=()=>{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")DeviceOrientationEvent.requestPermission().catch(()=>{})};
+  document.addEventListener("touchend",ask,{once:true});
+  go();
+}
 
 /* ---------- inicio ---------- */
 (function init(){
@@ -2635,7 +2642,7 @@ window.__nextSkin=()=>{const l=SKINS(),i=l.findIndex(s=>s[0]===skinPref()),n=l[(
   const f=lsGet("foods");if(f&&f.items)S.foods=f.items;
   const wl=lsGet("wlog");if(wl&&typeof wl==="object")S.wlog=wl;else{(S.profile.weights||[]).forEach(w=>{if(w&&w.d&&w.kg)S.wlog[w.d]=w.kg});if(Object.keys(S.wlog).length)saveWlog()}
   S.lastSeen=today();
-  applySkin();
+  applySkin();initGlassMotion();
   document.querySelectorAll("[data-i18n]").forEach(el=>{const v=el.getAttribute("data-i18n").split("|");el.textContent=EN?v[1]:v[0]});
   document.querySelectorAll("[data-i18n-aria]").forEach(el=>{const v=el.getAttribute("data-i18n-aria").split("|");el.setAttribute("aria-label",EN?v[1]:v[0])});
   render();
