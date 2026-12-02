@@ -552,6 +552,8 @@ function renderYo(){
   }
   if(t.floored)goalHTML+=`<p class="note" style="margin-top:10px">${tr("Subí tu meta diaria a un mínimo seguro; por eso el avance será algo más lento.","I raised your daily goal to a safe minimum, so progress will be a bit slower.")}</p>`;
   goalHTML+=`<p class="muted" style="font-size:13px;margin:8px 0 0">${p.daily&&DAILY[p.daily]?DAILY[p.daily][1]:""}${p.train&&TRAIN[p.train]?" · "+tr("entrenas ","you work out ")+TRAIN[p.train][1].toLowerCase():""}${p.trainType&&p.train!=="0"&&TTYPE[p.trainType]?" ("+TTYPE[p.trainType][0].toLowerCase()+")":""}</p>
+    <div class="spread" style="margin-top:14px"><span class="label">${tr("Peso del plan","Plan weight")}</span><span class="muted" style="font-size:12px">${(p.weights||[]).length} ${(p.weights||[]).length===1?tr("cambio","update"):tr("cambios","updates")}</span></div>
+    ${sparkline(p.weights||[])}
     <div class="btnrow">${gt!=="maintain"?`<button class="btn ghost two" data-act="pace"><span>${tr("Cambiar ritmo","Change pace")}</span><small>${tr("Cambia tus calorías","Changes your calories")}</small></button>`:""}<button class="btn ghost two" data-act="pweight"><span>${tr("Actualizar peso del plan","Update plan weight")}</span><small>${tr("Cambia tus calorías","Changes your calories")}</small></button></div>
     <p class="muted" style="font-size:12px;margin:8px 2px 0">${tr("Tus pesajes de la semana van en la pestaña Peso; esos no cambian tus calorías.","Your weekly weigh-ins go in the Weight tab; those don't change your calories.")}</p>
     <button class="linkbtn" style="margin-top:10px" data-act="onb">${tr("Rehacer el test completo","Retake the full quiz")}</button>`;
