@@ -908,6 +908,20 @@ body.hasmini .spacedots{bottom:calc(env(safe-area-inset-bottom) + 162px)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--fig1:#E6E8EC;--fig2:#AEB2BB}}
 :root[data-theme="dark"]{--fig1:#E6E8EC;--fig2:#AEB2BB}
 .avfig.dim{opacity:.4}
+
+/* promedio semanal de peso */
+.wkbig{margin-top:6px;font-size:15px;color:var(--muted)}.wkbig b{font-size:30px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.wkd{display:block;font-size:13px;margin-top:2px}
+.wverd{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px}
+.wverd.ok{color:#2E8B57;background:rgba(52,199,89,.14)}.wverd.off{color:#B7791F;background:rgba(255,159,10,.15)}
+.wklist{border-top:.5px solid var(--line)}
+.wkrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:.5px solid var(--line)}.wkrow:last-child{border-bottom:0}
+.wtrend{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.wleg{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px}.wleg i{display:inline-block;width:16px;height:3px;border-radius:2px}
+.wleg .lg1{background:var(--accent);opacity:.5}.wleg .lg2{background:var(--ink);opacity:.75;margin-left:10px}
+
+.btnrow{display:flex;gap:8px;margin-top:12px}.btnrow .btn{flex:1;margin:0}
+.btnrow:has(.two){flex-direction:column}.btn.two{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px;line-height:1.2;font-size:15px;text-align:left}.btn.two small{font-size:12px;font-weight:500;color:var(--muted)}
 </style>
 </head>
 <body>

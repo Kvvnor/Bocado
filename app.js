@@ -39,7 +39,7 @@ const MEAL_NAME=Object.fromEntries(MEALS);
 const ACT=[[1.2,"Sedentario"],[1.375,"Ligero (1–3 entrenos)"],[1.55,"Moderado (3–5 entrenos)"],[1.725,"Alto (6–7 entrenos)"]];
 const GOALS=[[-400,"Bajar de peso (−400 kcal)"],[0,"Mantener"],[300,"Subir de peso (+300 kcal)"],[500,"Subir rápido (+500 kcal)"]];
 const DEF_PROFILE={name:"",sex:null,age:null,height:null,weight:null,glass:null,weights:[],onboarded:false};
-const APP_VERSION="1.0.0";
+const APP_VERSION="1.1.0";
 const OFF_FIELDS="code,product_name,product_name_es,product_name_en,generic_name,generic_name_es,generic_name_en,brands,serving_quantity,nutriments";
 const S={profile:{...DEF_PROFILE},foods:{},days:{},wlog:{},date:dstr(new Date()),tab:"hoy",addMeal:null,pendingCode:null};
 
@@ -328,7 +328,7 @@ const DAILY={sit:[1.2,tr("Mayormente sentado","Mostly sitting"),tr("Oficina, est
 const TRAIN={"0":[0,tr("No entreno por ahora","I don't work out yet")],"1-2":[0.1,tr("1 a 2 días","1 to 2 days")],"3-4":[0.2,tr("3 a 4 días","3 to 4 days")],"5-6":[0.3,tr("5 a 6 días","5 to 6 days")],"7":[0.375,tr("Todos los días","Every day")]};
 const TTYPE={fuerza:[tr("Pesas o fuerza","Weights or strength"),tr("Gimnasio, calistenia, máquinas","Gym, calisthenics, machines")],cardio:["Cardio",tr("Correr, bicicleta, nadar","Running, cycling, swimming")],mixto:[tr("Mixto o deportes","Mixed or sports"),tr("Fútbol, crossfit, combinación de ambos","Soccer, CrossFit, a mix of both")]};
 const GOALT={lose:[tr("Perder grasa","Lose fat"),tr("Bajar de peso cuidando el músculo","Lose weight while keeping muscle")],maintain:[tr("Mantener mi peso","Maintain my weight"),tr("Comer equilibrado y mejorar la composición","Eat balanced and improve body composition")],gain:[tr("Ganar músculo","Build muscle"),tr("Subir de peso de forma limpia","Gain weight cleanly")]};
-const PACE={lose:{slow:0.25,normal:0.5,fast:0.75},gain:{slow:0.15,normal:0.25,fast:0.4}};
+const PACE={lose:{slow:0.25,normal:0.5,fast:0.75},gain:{slow:0.15,normal:0.25,fast:0.5}};
 const PACE_LABEL={slow:tr("Tranquilo","Relaxed"),normal:tr("Recomendado","Recommended"),fast:tr("Rápido","Fast")};
 function calcPlan(p){
   if(!(p.weight>0&&p.height>0&&p.age>0&&p.sex))return null;
@@ -552,7 +552,11 @@ function renderYo(){
   }
   if(t.floored)goalHTML+=`<p class="note" style="margin-top:10px">${tr("Subí tu meta diaria a un mínimo seguro; por eso el avance será algo más lento.","I raised your daily goal to a safe minimum, so progress will be a bit slower.")}</p>`;
   goalHTML+=`<p class="muted" style="font-size:13px;margin:8px 0 0">${p.daily&&DAILY[p.daily]?DAILY[p.daily][1]:""}${p.train&&TRAIN[p.train]?" · "+tr("entrenas ","you work out ")+TRAIN[p.train][1].toLowerCase():""}${p.trainType&&p.train!=="0"&&TTYPE[p.trainType]?" ("+TTYPE[p.trainType][0].toLowerCase()+")":""}</p>
-    <button class="btn ghost" style="margin-top:12px" data-act="onb">${tr("Rehacer el test","Retake the quiz")}</button>`;
+    <div class="spread" style="margin-top:14px"><span class="label">${tr("Peso del plan","Plan weight")}</span><span class="muted" style="font-size:12px">${(p.weights||[]).length} ${(p.weights||[]).length===1?tr("cambio","update"):tr("cambios","updates")}</span></div>
+    ${sparkline(p.weights||[])}
+    <div class="btnrow">${gt!=="maintain"?`<button class="btn ghost two" data-act="pace"><span>${tr("Cambiar ritmo","Change pace")}</span><small>${tr("Cambia tus calorías","Changes your calories")}</small></button>`:""}<button class="btn ghost two" data-act="pweight"><span>${tr("Actualizar peso del plan","Update plan weight")}</span><small>${tr("Cambia tus calorías","Changes your calories")}</small></button></div>
+    <p class="muted" style="font-size:12px;margin:8px 2px 0">${tr("Tus pesajes de la semana van en la pestaña Peso; esos no cambian tus calorías.","Your weekly weigh-ins go in the Weight tab; those don't change your calories.")}</p>
+    <button class="linkbtn" style="margin-top:10px" data-act="onb">${tr("Rehacer el test completo","Retake the full quiz")}</button>`;
   const opt=(arr,val)=>arr.map(([v,l])=>`<option value="${v}" ${Number(val)===v?"selected":""}>${l}</option>`).join("");
   const nDays=Object.keys(localStorageKeys()).length;
   $("#viewYo").innerHTML=`
@@ -560,12 +564,6 @@ function renderYo(){
     <div class="stack">
       <section class="card me"><div class="avatar">${avatarSVG({sex:p.sex,height:p.height,weight:p.weight})}</div><dl class="stats">${stats}</dl></section>
       <section class="card">${goalHTML}</section>
-      <section class="card">
-        <div class="spread"><span class="label">${tr("Peso del plan","Plan weight")}</span><span class="muted" style="font-size:12px">${(p.weights||[]).length} ${tr("cambios","updates")}</span></div>
-        <p class="muted" style="font-size:13px;margin:6px 0 0">${tr("Úsalo cuando quieras recalcular tus calorías y macros. Para pesarte a diario usa la pestaña <b style=\"color:var(--ink)\">Peso</b>.","Use it when you want to recalculate your calories and macros. For daily weigh-ins use the <b style=\"color:var(--ink)\">Weight</b> tab.")}</p>
-        <div class="row" style="margin-top:10px"><input id="wIn" class="input" type="number" inputmode="decimal" step="0.1" placeholder="${fmt1(wDisp(p.weight))} ${wUnit}" aria-label="${tr("Peso de hoy en","Today's weight in")} ${wUnit}"><button class="btn" style="width:auto;padding:0 18px" data-act="logW">${tr("Actualizar","Update")}</button></div>
-        ${sparkline(p.weights||[])}
-      </section>
       <section class="card"><div class="spread"><span class="label">${tr("Últimos 7 días","Last 7 days")}</span><span class="muted" style="font-size:12px">${tr("Toca una barra","Tap a bar")}</span></div><div class="dsel" id="weekSel"></div><div id="week" class="bars" aria-label="${tr("Calorías de los últimos 7 días","Calories over the last 7 days")}"></div></section>
       <section class="card"><div class="spread"><span class="label" id="calTitle"></span><div class="pm"><button data-act="calnav" data-d="-1" aria-label="${tr("Mes anterior","Previous month")}">‹</button><button data-act="calnav" data-d="1" aria-label="${tr("Mes siguiente","Next month")}">›</button></div></div><div id="cal" class="cal"></div><div class="dsel" id="calSel"></div>
         <div class="calkey"><span><i class="dot acc"></i>${tr("Hoy","Today")}</span><span><i class="dot"></i>${tr("Últimos 7 días","Last 7 days")}</span><span><i class="dot hollow"></i>${tr("Sin registro","Nothing logged")}</span></div></section>
@@ -1502,17 +1500,47 @@ function wChart(list,range){
   const X=d=>PL+(parseD(d).getTime()-d0)/span*(W-PL-PR),Y=kg=>PT+(1-(kg-mn)/(mx-mn))*(H-PT-PB);
   const path=pts.map((x,i)=>`${i?"L":"M"}${X(x.d).toFixed(1)} ${Y(x.kg).toFixed(1)}`).join(" ");
   const area=`${path} L${X(pts[pts.length-1].d).toFixed(1)} ${H-PB} L${X(pts[0].d).toFixed(1)} ${H-PB} Z`;
+  const roll=pts.map(x=>{const w=list.filter(y=>y.d<=x.d&&y.d>addDays(x.d,-7));return{d:x.d,kg:w.reduce((a,y)=>a+y.kg,0)/w.length}});
+  const trend=pts.length>=4?`<path d="${roll.map((x,i)=>`${i?"L":"M"}${X(x.d).toFixed(1)} ${Y(x.kg).toFixed(1)}`).join(" ")}" class="wtrend"/>`:"";
   const last=pts[pts.length-1],hi=pts.reduce((a,b)=>b.kg>a.kg?b:a),lo=pts.reduce((a,b)=>b.kg<a.kg?b:a);
   const gl=goal&&goal>=mn&&goal<=mx?`<line x1="0" x2="${W}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}" class="wgoal"/><text x="${W-2}" y="${(Y(goal)-4).toFixed(1)}" text-anchor="end" class="wlbl">${tr("Meta","Goal")} ${fmtWv(goal)}</text>`:"";
   return `<svg viewBox="0 0 ${W} ${H}" class="wsvg" role="img" aria-label="${tr("Evolución de tu peso","Your weight over time")}">
     <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
-    ${gl}<path d="${area}" fill="url(#wg)"/><path d="${path}" class="wline"/>
+    ${gl}<path d="${area}" fill="url(#wg)"/><path d="${path}" class="wline"/>${trend}
     ${pts.length<=31?pts.map(x=>`<circle cx="${X(x.d).toFixed(1)}" cy="${Y(x.kg).toFixed(1)}" r="2.2" class="wpt"/>`).join(""):""}
     <circle cx="${X(last.d).toFixed(1)}" cy="${Y(last.kg).toFixed(1)}" r="4.5" class="wlast"/>
     <text x="${X(hi.d).toFixed(1)}" y="${(Y(hi.kg)-7).toFixed(1)}" text-anchor="middle" class="wlbl">${fmtWv(hi.kg)}</text>
     ${lo!==hi?`<text x="${X(lo.d).toFixed(1)}" y="${(Y(lo.kg)+14).toFixed(1)}" text-anchor="middle" class="wlbl">${fmtWv(lo.kg)}</text>`:""}
     <text x="${PL}" y="${H-5}" class="wax">${shortDate(pts[0].d)}</text><text x="${W-PR}" y="${H-5}" text-anchor="end" class="wax">${shortDate(last.d)}</text>
   </svg>`;
+}
+function weekStart(d){const dow=(parseD(d).getDay()+6)%7;return addDays(d,-dow)}
+function weeklyAvgs(list){const m={};list.forEach(x=>{const k=weekStart(x.d);(m[k]=m[k]||[]).push(x.kg)});
+  return Object.keys(m).sort().map(k=>({w:k,avg:m[k].reduce((a,b)=>a+b,0)/m[k].length,n:m[k].length}))}
+function idealRate(kg){
+  /* ritmo del plan del usuario (± 20 %); sin plan con ritmo, mantener: ±0,2 % del peso */
+  let t=null;try{t=targets(S.profile)}catch(e){}
+  const g=t?t.goalType:"maintain",w=t&&t.kgWeek?t.kgWeek:0;
+  if(g==="gain"&&w)return[w*.8,w*1.2];if(g==="lose"&&w)return[-w*1.2,-w*.8];
+  return[-kg*.002,kg*.002]}
+function weeklyCard(list){
+  const wk=weeklyAvgs(list);if(!wk.length)return"";
+  const t=today(),cw=weekStart(t),cur=wk[wk.length-1],prev=wk.length>1?wk[wk.length-2]:null;
+  const part=cur.w===cw&&cur.n<3&&wk.length>2,A=part?wk[wk.length-2]:cur,B=part?wk[wk.length-3]:prev;
+  const [lo,hi]=idealRate(cur.avg),d=prev?cur.avg-prev.avg:null,dv=B?A.avg-B.avg:null;
+  const fmtR=v=>(v>0?"+":v<0?"−":"±")+fmt1(Math.abs(wDisp(v)));
+  let verdict="";
+  if(dv!=null){const d=dv,ok=d>=lo-.05&&d<=hi+.05,slow=(()=>{try{return targets(S.profile).goalType}catch(e){return""}})()==="lose"?d>hi:d<lo;
+    verdict=`<span class="wverd ${ok?"ok":"off"}">${ok?tr("Dentro del ritmo ideal","On the ideal pace"):slow?tr("Más lento que lo ideal","Slower than ideal"):tr("Más rápido que lo ideal","Faster than ideal")}</span>`}
+  const range=`${fmtR(lo)} ${tr("a","to")} ${fmtR(hi)} ${wUnit}`;
+  const wl=w=>{const e=addDays(w,6);return `${parseD(w).getDate()}–${shortDate(e)}`};
+  const rows=[...wk].reverse().slice(0,8).map((x,i,a)=>{const p=a[i+1],dv=p?x.avg-p.avg:null;
+    return `<div class="wkrow"><div><div>${x.w===cw?tr("Esta semana","This week"):esc(wl(x.w))}</div><div class="muted" style="font-size:12px">${x.n} ${x.n===1?tr("pesaje","weigh-in"):tr("pesajes","weigh-ins")}</div></div><span class="wv"><b>${fmtWv(x.avg)}</b> ${wUnit}${dv==null?"":`<small class="${Math.abs(dv)<0.05?"":dv>0?"up":"down"}">${wDelta(dv)}</small>`}</span></div>`}).join("");
+  return `<section class="card wweek">
+    <div class="spread"><span class="label">${tr("Promedio semanal","Weekly average")}</span>${verdict}</div>
+    <div class="wkbig"><b>${fmtWv(cur.avg)}</b> ${wUnit}${d==null?"":`<span class="wkd">${wDelta(d)} ${wUnit} ${tr("vs. semana anterior","vs. last week")}</span>`}</div>
+    <p class="foot" style="margin:4px 0 10px">${tr("Ritmo de tu plan:","Your plan pace:")} <b>${range}</b> ${tr("por semana","per week")}. ${part?tr("La evaluación usa las dos últimas semanas completas.","The pace check uses the last two full weeks."):cur.w===cw?tr("La semana en curso se completa el domingo.","The current week closes on Sunday."):""}</p>
+    <div class="wklist">${rows}</div></section>`;
 }
 function renderPeso(){
   const list=wlogList(),t=today(),cur=list[list.length-1],todayV=S.wlog[t];
@@ -1534,7 +1562,7 @@ function renderPeso(){
       return `<button class="li" data-act="wedit" data-d="${x.d}"><div><div>${esc(cap1(dateTitle(x.d)))}</div>${x.d===t||x.d===addDays(t,-1)?`<div class="muted" style="font-size:12px">${esc(shortDate(x.d))}</div>`:""}</div><span class="wv"><b>${fmtWv(x.kg)}</b> ${wUnit}${dv==null?"":`<small class="${Math.abs(dv)<0.05?"":dv>0?"up":"down"}">${wDelta(dv)}</small>`}</span></button>`}).join("")}</div>
     ${rows.length>14?`<button class="linkbtn" data-act="wall" style="margin-top:8px">${S.wAll?tr("Ver menos","Show less"):tr(`Ver los ${rows.length} registros`,`Show all ${rows.length} entries`)}</button>`:""}</section>`:"";
   $("#viewPeso").innerHTML=`
-    <header class="top"><span></span><div><span class="label">${tr("Registro diario","Daily log")}</span><h1>${tr("Peso","Weight")}</h1></div><span></span></header>
+    <header class="top"><span></span><div><span class="label">${tr("Registro semanal","Weekly log")}</span><h1>${tr("Peso","Weight")}</h1></div><span></span></header>
     <div class="stack">
       <section class="card wtoday">
         <div class="spread"><span class="label">${sel===t?(todayV?tr("Registrado hoy","Logged today"):tr("Peso de hoy","Today's weight")):tr("Peso del","Weight for")+" "+esc(shortDate(sel))}</span>
@@ -1545,8 +1573,9 @@ function renderPeso(){
         <p class="foot" style="text-align:center;margin-top:10px">${tr("Pésate en la mañana, después del baño y antes de comer. Este registro no cambia tus calorías.","Weigh yourself in the morning, after the bathroom and before eating. This log doesn't change your calories.")}</p>
       </section>
       ${stats}
+      ${weeklyCard(list)}
       <section class="card"><div class="spread"><span class="label">${tr("Tendencia","Trend")}</span><div class="seg sm" id="wRange">${[["7","7D"],["30","30D"],["90","90D"],["all",tr("Todo","All")]].map(([v,l])=>`<button data-act="wrange" data-r="${v}" aria-pressed="${v===range}">${l}</button>`).join("")}</div></div>
-        <div style="margin-top:10px">${wChart(list,range)}</div></section>
+        <div style="margin-top:10px">${wChart(list,range)}</div>${list.length>=4?`<p class="foot wleg"><i class="lg1"></i>${tr("Pesaje del día","Daily weigh-in")}<i class="lg2"></i>${tr("Tendencia (promedio 7 días)","Trend (7-day average)")}</p>`:""}</section>
       ${hist}
     </div>`;
 }
@@ -2393,6 +2422,8 @@ document.addEventListener("click",e=>{
   if(a==="set-wipe"){openWipe();return}
   if(a==="set-hap"){const on=!hapticsOn();try{localStorage.setItem(P+"haptics",on?"1":"0")}catch(e){}el.setAttribute("aria-pressed",on);if(on)haptic("success");return}
   if(a==="onb"){startOnb();return}
+  if(a==="pace"){openPaceSheet();return}
+  if(a==="pweight"){openPlanWeight();return}
   if(a==="scan"){startScanner();return}
   if(a==="scanStop"){stopScanner();return}
   if(a==="scanType"){stopScanner();openTypeCode(false);return}
@@ -2572,6 +2603,36 @@ function validStep(){
     }
   }
   return true;
+}
+function openPaceSheet(){
+  const p=S.profile,gt=targets(p).goalType;if(gt==="maintain")return;
+  const sign=gt==="lose"?"−":"+";
+  const opts=Object.keys(PACE_LABEL).map(k=>{const t=calcPlan({...p,pace:k});
+    return [k,PACE_LABEL[k]+(k==="normal"?" · "+tr("sugerido","suggested"):""),`${sign}${fmtRate(PACE[gt][k])} ${tr("por semana","per week")} · ${fmt(t.kcal)} kcal ${tr("al día","a day")}`]});
+  openPicker(tr("Ritmo","Pace"),opts,p.pace||"normal",v=>{
+    if(v!==(p.pace||"normal")){S.profile={...S.profile,pace:v};saveProfile();render();toast(tr("Ritmo actualizado: ","Pace updated: ")+fmt(targets(S.profile).kcal)+" kcal "+tr("al día","a day"))}
+    closeSheet()},
+    gt==="gain"?tr("Tus calorías diarias se ajustan al ritmo. Tu historial no cambia.","Your daily calories adjust to the pace. Your history stays the same."):tr("Tus calorías diarias se ajustan al ritmo. Tu historial no cambia.","Your daily calories adjust to the pace. Your history stays the same."));
+}
+function openPlanWeight(){
+  const p=S.profile,list=wlogList(),wk=weeklyAvgs(list),last=wk[wk.length-1];
+  const sug=last?last.avg:(list.length?list[list.length-1].kg:p.weight);
+  const v0=fmt1(wDisp(sug)).replace(",",".");
+  openSheet(`<h2>${tr("Actualizar peso del plan","Update plan weight")}</h2>
+    <p class="muted" style="font-size:13px">${tr("Este peso se usa para calcular tus calorías y tu avance hacia la meta. Tu historial no cambia.","This weight is used to calculate your calories and your progress to your goal. Your history stays the same.")}</p>
+    ${last?`<p class="note">${tr("Te sugiero tu promedio de esta semana","Suggested: your average this week")}: <b>${fmtWv(last.avg)} ${wUnit}</b>${tr(", que es más estable que un pesaje suelto.",", steadier than a single weigh-in.")}</p>`:""}
+    <div class="stepper wstep" style="margin-top:14px"><button data-s="-1" aria-label="${tr("Menos","Less")}">−</button><input id="pwVal" type="number" inputmode="decimal" step="0.1" value="${v0}" aria-label="${tr("Peso en","Weight in")} ${wUnit}"><button data-s="1" aria-label="${tr("Más","More")}">+</button></div>
+    <p class="unitline">${wUnit==="kg"?tr("kilos","kilograms"):tr("libras","pounds")}<span class="muted"> · ${tr("actual en tu plan","current in your plan")}: ${fmtW(p.weight)}</span></p>
+    <button class="btn" id="pwSave" style="margin-top:14px">${tr("Guardar","Save")}</button>`,root=>{
+    const inp=root.querySelector("#pwVal");
+    root.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{const n=Math.max(0,num(inp.value)+0.1*Number(b.dataset.s));inp.value=n.toFixed(1)}));
+    root.querySelector("#pwSave").addEventListener("click",()=>{
+      const kg=wIn(inp.value);if(!(kg>25&&kg<400)){toast(tr("Revisa el peso","Check the weight"));return}
+      const np={...S.profile,weight:IMP?kg:r1(kg)};
+      const ws=(np.weights||[]).filter(w=>w.d!==today());ws.push({d:today(),kg:np.weight});ws.sort((a,b)=>a.d<b.d?-1:1);np.weights=ws.slice(-150);
+      S.profile=np;saveProfile();closeSheet();render();toast(tr("Peso del plan actualizado: ","Plan weight updated: ")+fmt(targets(np).kcal)+" kcal "+tr("al día","a day"));
+    });
+  });
 }
 function finishOnb(){
   const d=ONB.d,p=S.profile;
