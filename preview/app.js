@@ -562,12 +562,6 @@ function renderYo(){
     <div class="stack">
       <section class="card me"><div class="avatar">${avatarSVG({sex:p.sex,height:p.height,weight:p.weight})}</div><dl class="stats">${stats}</dl></section>
       <section class="card">${goalHTML}</section>
-      <section class="card">
-        <div class="spread"><span class="label">${tr("Peso del plan","Plan weight")}</span><span class="muted" style="font-size:12px">${(p.weights||[]).length} ${tr("cambios","updates")}</span></div>
-        <p class="muted" style="font-size:13px;margin:6px 0 0">${tr("Úsalo cuando quieras recalcular tus calorías y macros. Para pesarte a diario usa la pestaña <b style=\"color:var(--ink)\">Peso</b>.","Use it when you want to recalculate your calories and macros. For daily weigh-ins use the <b style=\"color:var(--ink)\">Weight</b> tab.")}</p>
-        <div class="row" style="margin-top:10px"><input id="wIn" class="input" type="number" inputmode="decimal" step="0.1" placeholder="${fmt1(wDisp(p.weight))} ${wUnit}" aria-label="${tr("Peso de hoy en","Today's weight in")} ${wUnit}"><button class="btn" style="width:auto;padding:0 18px" data-act="logW">${tr("Actualizar","Update")}</button></div>
-        ${sparkline(p.weights||[])}
-      </section>
       <section class="card"><div class="spread"><span class="label">${tr("Últimos 7 días","Last 7 days")}</span><span class="muted" style="font-size:12px">${tr("Toca una barra","Tap a bar")}</span></div><div class="dsel" id="weekSel"></div><div id="week" class="bars" aria-label="${tr("Calorías de los últimos 7 días","Calories over the last 7 days")}"></div></section>
       <section class="card"><div class="spread"><span class="label" id="calTitle"></span><div class="pm"><button data-act="calnav" data-d="-1" aria-label="${tr("Mes anterior","Previous month")}">‹</button><button data-act="calnav" data-d="1" aria-label="${tr("Mes siguiente","Next month")}">›</button></div></div><div id="cal" class="cal"></div><div class="dsel" id="calSel"></div>
         <div class="calkey"><span><i class="dot acc"></i>${tr("Hoy","Today")}</span><span><i class="dot"></i>${tr("Últimos 7 días","Last 7 days")}</span><span><i class="dot hollow"></i>${tr("Sin registro","Nothing logged")}</span></div></section>
@@ -1566,7 +1560,7 @@ function renderPeso(){
       return `<button class="li" data-act="wedit" data-d="${x.d}"><div><div>${esc(cap1(dateTitle(x.d)))}</div>${x.d===t||x.d===addDays(t,-1)?`<div class="muted" style="font-size:12px">${esc(shortDate(x.d))}</div>`:""}</div><span class="wv"><b>${fmtWv(x.kg)}</b> ${wUnit}${dv==null?"":`<small class="${Math.abs(dv)<0.05?"":dv>0?"up":"down"}">${wDelta(dv)}</small>`}</span></button>`}).join("")}</div>
     ${rows.length>14?`<button class="linkbtn" data-act="wall" style="margin-top:8px">${S.wAll?tr("Ver menos","Show less"):tr(`Ver los ${rows.length} registros`,`Show all ${rows.length} entries`)}</button>`:""}</section>`:"";
   $("#viewPeso").innerHTML=`
-    <header class="top"><span></span><div><span class="label">${tr("Registro diario","Daily log")}</span><h1>${tr("Peso","Weight")}</h1></div><span></span></header>
+    <header class="top"><span></span><div><span class="label">${tr("Registro semanal","Weekly log")}</span><h1>${tr("Peso","Weight")}</h1></div><span></span></header>
     <div class="stack">
       <section class="card wtoday">
         <div class="spread"><span class="label">${sel===t?(todayV?tr("Registrado hoy","Logged today"):tr("Peso de hoy","Today's weight")):tr("Peso del","Weight for")+" "+esc(shortDate(sel))}</span>
