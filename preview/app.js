@@ -552,7 +552,8 @@ function renderYo(){
   }
   if(t.floored)goalHTML+=`<p class="note" style="margin-top:10px">${tr("Subí tu meta diaria a un mínimo seguro; por eso el avance será algo más lento.","I raised your daily goal to a safe minimum, so progress will be a bit slower.")}</p>`;
   goalHTML+=`<p class="muted" style="font-size:13px;margin:8px 0 0">${p.daily&&DAILY[p.daily]?DAILY[p.daily][1]:""}${p.train&&TRAIN[p.train]?" · "+tr("entrenas ","you work out ")+TRAIN[p.train][1].toLowerCase():""}${p.trainType&&p.train!=="0"&&TTYPE[p.trainType]?" ("+TTYPE[p.trainType][0].toLowerCase()+")":""}</p>
-    <button class="btn ghost" style="margin-top:12px" data-act="onb">${tr("Rehacer el test","Retake the quiz")}</button>`;
+    <div class="btnrow">${gt!=="maintain"?`<button class="btn ghost" data-act="pace">${tr("Cambiar ritmo","Change pace")}</button>`:""}<button class="btn ghost" data-act="pweight">${tr("Actualizar peso","Update weight")}</button></div>
+    <button class="linkbtn" style="margin-top:10px" data-act="onb">${tr("Rehacer el test completo","Retake the full quiz")}</button>`;
   const opt=(arr,val)=>arr.map(([v,l])=>`<option value="${v}" ${Number(val)===v?"selected":""}>${l}</option>`).join("");
   const nDays=Object.keys(localStorageKeys()).length;
   $("#viewYo").innerHTML=`
@@ -2424,6 +2425,8 @@ document.addEventListener("click",e=>{
   if(a==="set-wipe"){openWipe();return}
   if(a==="set-hap"){const on=!hapticsOn();try{localStorage.setItem(P+"haptics",on?"1":"0")}catch(e){}el.setAttribute("aria-pressed",on);if(on)haptic("success");return}
   if(a==="onb"){startOnb();return}
+  if(a==="pace"){openPaceSheet();return}
+  if(a==="pweight"){openPlanWeight();return}
   if(a==="scan"){startScanner();return}
   if(a==="scanStop"){stopScanner();return}
   if(a==="scanType"){stopScanner();openTypeCode(false);return}
@@ -2603,6 +2606,36 @@ function validStep(){
     }
   }
   return true;
+}
+function openPaceSheet(){
+  const p=S.profile,gt=targets(p).goalType;if(gt==="maintain")return;
+  const sign=gt==="lose"?"−":"+";
+  const opts=Object.keys(PACE_LABEL).map(k=>{const t=calcPlan({...p,pace:k});
+    return [k,PACE_LABEL[k]+(k==="normal"?" · "+tr("sugerido","suggested"):""),`${sign}${fmtRate(PACE[gt][k])} ${tr("por semana","per week")} · ${fmt(t.kcal)} kcal ${tr("al día","a day")}`]});
+  openPicker(tr("Ritmo","Pace"),opts,p.pace||"normal",v=>{
+    if(v!==(p.pace||"normal")){S.profile={...S.profile,pace:v};saveProfile();render();toast(tr("Ritmo actualizado: ","Pace updated: ")+fmt(targets(S.profile).kcal)+" kcal "+tr("al día","a day"))}
+    closeSheet()},
+    gt==="gain"?tr("Tus calorías diarias se ajustan al ritmo. Tu historial no cambia.","Your daily calories adjust to the pace. Your history stays the same."):tr("Tus calorías diarias se ajustan al ritmo. Tu historial no cambia.","Your daily calories adjust to the pace. Your history stays the same."));
+}
+function openPlanWeight(){
+  const p=S.profile,list=wlogList(),wk=weeklyAvgs(list),last=wk[wk.length-1];
+  const sug=last?last.avg:(list.length?list[list.length-1].kg:p.weight);
+  const v0=fmt1(wDisp(sug)).replace(",",".");
+  openSheet(`<h2>${tr("Actualizar peso","Update weight")}</h2>
+    <p class="muted" style="font-size:13px">${tr("Este peso se usa para calcular tus calorías y tu avance hacia la meta. Tu historial no cambia.","This weight is used to calculate your calories and your progress to your goal. Your history stays the same.")}</p>
+    ${last?`<p class="note">${tr("Te sugiero tu promedio de esta semana","Suggested: your average this week")}: <b>${fmtWv(last.avg)} ${wUnit}</b>${tr(", que es más estable que un pesaje suelto.",", steadier than a single weigh-in.")}</p>`:""}
+    <div class="stepper wstep" style="margin-top:14px"><button data-s="-1" aria-label="${tr("Menos","Less")}">−</button><input id="pwVal" type="number" inputmode="decimal" step="0.1" value="${v0}" aria-label="${tr("Peso en","Weight in")} ${wUnit}"><button data-s="1" aria-label="${tr("Más","More")}">+</button></div>
+    <p class="unitline">${wUnit==="kg"?tr("kilos","kilograms"):tr("libras","pounds")}<span class="muted"> · ${tr("actual en tu plan","current in your plan")}: ${fmtW(p.weight)}</span></p>
+    <button class="btn" id="pwSave" style="margin-top:14px">${tr("Guardar","Save")}</button>`,root=>{
+    const inp=root.querySelector("#pwVal");
+    root.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{const n=Math.max(0,num(inp.value)+0.1*Number(b.dataset.s));inp.value=n.toFixed(1)}));
+    root.querySelector("#pwSave").addEventListener("click",()=>{
+      const kg=wIn(inp.value);if(!(kg>25&&kg<400)){toast(tr("Revisa el peso","Check the weight"));return}
+      const np={...S.profile,weight:IMP?kg:r1(kg)};
+      const ws=(np.weights||[]).filter(w=>w.d!==today());ws.push({d:today(),kg:np.weight});ws.sort((a,b)=>a.d<b.d?-1:1);np.weights=ws.slice(-150);
+      S.profile=np;saveProfile();closeSheet();render();toast(tr("Peso del plan actualizado: ","Plan weight updated: ")+fmt(targets(np).kcal)+" kcal "+tr("al día","a day"));
+    });
+  });
 }
 function finishOnb(){
   const d=ONB.d,p=S.profile;
