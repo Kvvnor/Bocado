@@ -552,7 +552,8 @@ function renderYo(){
   }
   if(t.floored)goalHTML+=`<p class="note" style="margin-top:10px">${tr("Subí tu meta diaria a un mínimo seguro; por eso el avance será algo más lento.","I raised your daily goal to a safe minimum, so progress will be a bit slower.")}</p>`;
   goalHTML+=`<p class="muted" style="font-size:13px;margin:8px 0 0">${p.daily&&DAILY[p.daily]?DAILY[p.daily][1]:""}${p.train&&TRAIN[p.train]?" · "+tr("entrenas ","you work out ")+TRAIN[p.train][1].toLowerCase():""}${p.trainType&&p.train!=="0"&&TTYPE[p.trainType]?" ("+TTYPE[p.trainType][0].toLowerCase()+")":""}</p>
-    <div class="btnrow">${gt!=="maintain"?`<button class="btn ghost" data-act="pace">${tr("Cambiar ritmo","Change pace")}</button>`:""}<button class="btn ghost" data-act="pweight">${tr("Actualizar peso","Update weight")}</button></div>
+    <div class="btnrow">${gt!=="maintain"?`<button class="btn ghost two" data-act="pace"><span>${tr("Cambiar ritmo","Change pace")}</span><small>${tr("Cambia tus calorías","Changes your calories")}</small></button>`:""}<button class="btn ghost two" data-act="pweight"><span>${tr("Actualizar peso del plan","Update plan weight")}</span><small>${tr("Cambia tus calorías","Changes your calories")}</small></button></div>
+    <p class="muted" style="font-size:12px;margin:8px 2px 0">${tr("Tus pesajes de la semana van en la pestaña Peso; esos no cambian tus calorías.","Your weekly weigh-ins go in the Weight tab; those don't change your calories.")}</p>
     <button class="linkbtn" style="margin-top:10px" data-act="onb">${tr("Rehacer el test completo","Retake the full quiz")}</button>`;
   const opt=(arr,val)=>arr.map(([v,l])=>`<option value="${v}" ${Number(val)===v?"selected":""}>${l}</option>`).join("");
   const nDays=Object.keys(localStorageKeys()).length;
@@ -2621,7 +2622,7 @@ function openPlanWeight(){
   const p=S.profile,list=wlogList(),wk=weeklyAvgs(list),last=wk[wk.length-1];
   const sug=last?last.avg:(list.length?list[list.length-1].kg:p.weight);
   const v0=fmt1(wDisp(sug)).replace(",",".");
-  openSheet(`<h2>${tr("Actualizar peso","Update weight")}</h2>
+  openSheet(`<h2>${tr("Actualizar peso del plan","Update plan weight")}</h2>
     <p class="muted" style="font-size:13px">${tr("Este peso se usa para calcular tus calorías y tu avance hacia la meta. Tu historial no cambia.","This weight is used to calculate your calories and your progress to your goal. Your history stays the same.")}</p>
     ${last?`<p class="note">${tr("Te sugiero tu promedio de esta semana","Suggested: your average this week")}: <b>${fmtWv(last.avg)} ${wUnit}</b>${tr(", que es más estable que un pesaje suelto.",", steadier than a single weigh-in.")}</p>`:""}
     <div class="stepper wstep" style="margin-top:14px"><button data-s="-1" aria-label="${tr("Menos","Less")}">−</button><input id="pwVal" type="number" inputmode="decimal" step="0.1" value="${v0}" aria-label="${tr("Peso en","Weight in")} ${wUnit}"><button data-s="1" aria-label="${tr("Más","More")}">+</button></div>
