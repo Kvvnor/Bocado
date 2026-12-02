@@ -1502,17 +1502,43 @@ function wChart(list,range){
   const X=d=>PL+(parseD(d).getTime()-d0)/span*(W-PL-PR),Y=kg=>PT+(1-(kg-mn)/(mx-mn))*(H-PT-PB);
   const path=pts.map((x,i)=>`${i?"L":"M"}${X(x.d).toFixed(1)} ${Y(x.kg).toFixed(1)}`).join(" ");
   const area=`${path} L${X(pts[pts.length-1].d).toFixed(1)} ${H-PB} L${X(pts[0].d).toFixed(1)} ${H-PB} Z`;
+  const roll=pts.map(x=>{const w=list.filter(y=>y.d<=x.d&&y.d>addDays(x.d,-7));return{d:x.d,kg:w.reduce((a,y)=>a+y.kg,0)/w.length}});
+  const trend=pts.length>=4?`<path d="${roll.map((x,i)=>`${i?"L":"M"}${X(x.d).toFixed(1)} ${Y(x.kg).toFixed(1)}`).join(" ")}" class="wtrend"/>`:"";
   const last=pts[pts.length-1],hi=pts.reduce((a,b)=>b.kg>a.kg?b:a),lo=pts.reduce((a,b)=>b.kg<a.kg?b:a);
   const gl=goal&&goal>=mn&&goal<=mx?`<line x1="0" x2="${W}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}" class="wgoal"/><text x="${W-2}" y="${(Y(goal)-4).toFixed(1)}" text-anchor="end" class="wlbl">${tr("Meta","Goal")} ${fmtWv(goal)}</text>`:"";
   return `<svg viewBox="0 0 ${W} ${H}" class="wsvg" role="img" aria-label="${tr("Evolución de tu peso","Your weight over time")}">
     <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
-    ${gl}<path d="${area}" fill="url(#wg)"/><path d="${path}" class="wline"/>
+    ${gl}<path d="${area}" fill="url(#wg)"/><path d="${path}" class="wline"/>${trend}
     ${pts.length<=31?pts.map(x=>`<circle cx="${X(x.d).toFixed(1)}" cy="${Y(x.kg).toFixed(1)}" r="2.2" class="wpt"/>`).join(""):""}
     <circle cx="${X(last.d).toFixed(1)}" cy="${Y(last.kg).toFixed(1)}" r="4.5" class="wlast"/>
     <text x="${X(hi.d).toFixed(1)}" y="${(Y(hi.kg)-7).toFixed(1)}" text-anchor="middle" class="wlbl">${fmtWv(hi.kg)}</text>
     ${lo!==hi?`<text x="${X(lo.d).toFixed(1)}" y="${(Y(lo.kg)+14).toFixed(1)}" text-anchor="middle" class="wlbl">${fmtWv(lo.kg)}</text>`:""}
     <text x="${PL}" y="${H-5}" class="wax">${shortDate(pts[0].d)}</text><text x="${W-PR}" y="${H-5}" text-anchor="end" class="wax">${shortDate(last.d)}</text>
   </svg>`;
+}
+function weekStart(d){const dow=(parseD(d).getDay()+6)%7;return addDays(d,-dow)}
+function weeklyAvgs(list){const m={};list.forEach(x=>{const k=weekStart(x.d);(m[k]=m[k]||[]).push(x.kg)});
+  return Object.keys(m).sort().map(k=>({w:k,avg:m[k].reduce((a,b)=>a+b,0)/m[k].length,n:m[k].length}))}
+function idealRate(kg){let g="maintain";try{g=targets(S.profile).goalType}catch(e){}
+  if(g==="gain")return[kg*.0025,kg*.005];if(g==="lose")return[-kg*.01,-kg*.005];return[-kg*.002,kg*.002]}
+function weeklyCard(list){
+  const wk=weeklyAvgs(list);if(!wk.length)return"";
+  const t=today(),cw=weekStart(t),cur=wk[wk.length-1],prev=wk.length>1?wk[wk.length-2]:null;
+  const part=cur.w===cw&&cur.n<3&&wk.length>2,A=part?wk[wk.length-2]:cur,B=part?wk[wk.length-3]:prev;
+  const [lo,hi]=idealRate(cur.avg),d=prev?cur.avg-prev.avg:null,dv=B?A.avg-B.avg:null;
+  const fmtR=v=>(v>0?"+":v<0?"−":"±")+fmt1(Math.abs(wDisp(v)));
+  let verdict="";
+  if(dv!=null){const d=dv,ok=d>=lo-.05&&d<=hi+.05,slow=(()=>{try{return targets(S.profile).goalType}catch(e){return""}})()==="lose"?d>hi:d<lo;
+    verdict=`<span class="wverd ${ok?"ok":"off"}">${ok?tr("Dentro del ritmo ideal","On the ideal pace"):slow?tr("Más lento que lo ideal","Slower than ideal"):tr("Más rápido que lo ideal","Faster than ideal")}</span>`}
+  const range=`${fmtR(lo)} ${tr("a","to")} ${fmtR(hi)} ${wUnit}`;
+  const wl=w=>{const e=addDays(w,6);return `${parseD(w).getDate()}–${shortDate(e)}`};
+  const rows=[...wk].reverse().slice(0,8).map((x,i,a)=>{const p=a[i+1],dv=p?x.avg-p.avg:null;
+    return `<div class="wkrow"><div><div>${x.w===cw?tr("Esta semana","This week"):esc(wl(x.w))}</div><div class="muted" style="font-size:12px">${x.n} ${x.n===1?tr("pesaje","weigh-in"):tr("pesajes","weigh-ins")}</div></div><span class="wv"><b>${fmtWv(x.avg)}</b> ${wUnit}${dv==null?"":`<small class="${Math.abs(dv)<0.05?"":dv>0?"up":"down"}">${wDelta(dv)}</small>`}</span></div>`}).join("");
+  return `<section class="card wweek">
+    <div class="spread"><span class="label">${tr("Promedio semanal","Weekly average")}</span>${verdict}</div>
+    <div class="wkbig"><b>${fmtWv(cur.avg)}</b> ${wUnit}${d==null?"":`<span class="wkd">${wDelta(d)} ${wUnit} ${tr("vs. semana anterior","vs. last week")}</span>`}</div>
+    <p class="foot" style="margin:4px 0 10px">${tr("Ritmo ideal para tu objetivo:","Ideal pace for your goal:")} <b>${range}</b> ${tr("por semana","per week")}. ${part?tr("La evaluación usa las dos últimas semanas completas.","The pace check uses the last two full weeks."):cur.w===cw?tr("La semana en curso se completa el domingo.","The current week closes on Sunday."):""}</p>
+    <div class="wklist">${rows}</div></section>`;
 }
 function renderPeso(){
   const list=wlogList(),t=today(),cur=list[list.length-1],todayV=S.wlog[t];
@@ -1545,8 +1571,9 @@ function renderPeso(){
         <p class="foot" style="text-align:center;margin-top:10px">${tr("Pésate en la mañana, después del baño y antes de comer. Este registro no cambia tus calorías.","Weigh yourself in the morning, after the bathroom and before eating. This log doesn't change your calories.")}</p>
       </section>
       ${stats}
+      ${weeklyCard(list)}
       <section class="card"><div class="spread"><span class="label">${tr("Tendencia","Trend")}</span><div class="seg sm" id="wRange">${[["7","7D"],["30","30D"],["90","90D"],["all",tr("Todo","All")]].map(([v,l])=>`<button data-act="wrange" data-r="${v}" aria-pressed="${v===range}">${l}</button>`).join("")}</div></div>
-        <div style="margin-top:10px">${wChart(list,range)}</div></section>
+        <div style="margin-top:10px">${wChart(list,range)}</div>${list.length>=4?`<p class="foot wleg"><i class="lg1"></i>${tr("Pesaje del día","Daily weigh-in")}<i class="lg2"></i>${tr("Tendencia (promedio 7 días)","Trend (7-day average)")}</p>`:""}</section>
       ${hist}
     </div>`;
 }
