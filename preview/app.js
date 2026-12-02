@@ -328,7 +328,7 @@ const DAILY={sit:[1.2,tr("Mayormente sentado","Mostly sitting"),tr("Oficina, est
 const TRAIN={"0":[0,tr("No entreno por ahora","I don't work out yet")],"1-2":[0.1,tr("1 a 2 días","1 to 2 days")],"3-4":[0.2,tr("3 a 4 días","3 to 4 days")],"5-6":[0.3,tr("5 a 6 días","5 to 6 days")],"7":[0.375,tr("Todos los días","Every day")]};
 const TTYPE={fuerza:[tr("Pesas o fuerza","Weights or strength"),tr("Gimnasio, calistenia, máquinas","Gym, calisthenics, machines")],cardio:["Cardio",tr("Correr, bicicleta, nadar","Running, cycling, swimming")],mixto:[tr("Mixto o deportes","Mixed or sports"),tr("Fútbol, crossfit, combinación de ambos","Soccer, CrossFit, a mix of both")]};
 const GOALT={lose:[tr("Perder grasa","Lose fat"),tr("Bajar de peso cuidando el músculo","Lose weight while keeping muscle")],maintain:[tr("Mantener mi peso","Maintain my weight"),tr("Comer equilibrado y mejorar la composición","Eat balanced and improve body composition")],gain:[tr("Ganar músculo","Build muscle"),tr("Subir de peso de forma limpia","Gain weight cleanly")]};
-const PACE={lose:{slow:0.25,normal:0.5,fast:0.75},gain:{slow:0.15,normal:0.25,fast:0.4}};
+const PACE={lose:{slow:0.25,normal:0.5,fast:0.75},gain:{slow:0.15,normal:0.25,fast:0.5}};
 const PACE_LABEL={slow:tr("Tranquilo","Relaxed"),normal:tr("Recomendado","Recommended"),fast:tr("Rápido","Fast")};
 function calcPlan(p){
   if(!(p.weight>0&&p.height>0&&p.age>0&&p.sex))return null;
@@ -1519,8 +1519,12 @@ function wChart(list,range){
 function weekStart(d){const dow=(parseD(d).getDay()+6)%7;return addDays(d,-dow)}
 function weeklyAvgs(list){const m={};list.forEach(x=>{const k=weekStart(x.d);(m[k]=m[k]||[]).push(x.kg)});
   return Object.keys(m).sort().map(k=>({w:k,avg:m[k].reduce((a,b)=>a+b,0)/m[k].length,n:m[k].length}))}
-function idealRate(kg){let g="maintain";try{g=targets(S.profile).goalType}catch(e){}
-  if(g==="gain")return[kg*.0025,kg*.005];if(g==="lose")return[-kg*.01,-kg*.005];return[-kg*.002,kg*.002]}
+function idealRate(kg){
+  /* ritmo del plan del usuario (± 20 %); sin plan con ritmo, mantener: ±0,2 % del peso */
+  let t=null;try{t=targets(S.profile)}catch(e){}
+  const g=t?t.goalType:"maintain",w=t&&t.kgWeek?t.kgWeek:0;
+  if(g==="gain"&&w)return[w*.8,w*1.2];if(g==="lose"&&w)return[-w*1.2,-w*.8];
+  return[-kg*.002,kg*.002]}
 function weeklyCard(list){
   const wk=weeklyAvgs(list);if(!wk.length)return"";
   const t=today(),cw=weekStart(t),cur=wk[wk.length-1],prev=wk.length>1?wk[wk.length-2]:null;
@@ -1537,7 +1541,7 @@ function weeklyCard(list){
   return `<section class="card wweek">
     <div class="spread"><span class="label">${tr("Promedio semanal","Weekly average")}</span>${verdict}</div>
     <div class="wkbig"><b>${fmtWv(cur.avg)}</b> ${wUnit}${d==null?"":`<span class="wkd">${wDelta(d)} ${wUnit} ${tr("vs. semana anterior","vs. last week")}</span>`}</div>
-    <p class="foot" style="margin:4px 0 10px">${tr("Ritmo ideal para tu objetivo:","Ideal pace for your goal:")} <b>${range}</b> ${tr("por semana","per week")}. ${part?tr("La evaluación usa las dos últimas semanas completas.","The pace check uses the last two full weeks."):cur.w===cw?tr("La semana en curso se completa el domingo.","The current week closes on Sunday."):""}</p>
+    <p class="foot" style="margin:4px 0 10px">${tr("Ritmo de tu plan:","Your plan pace:")} <b>${range}</b> ${tr("por semana","per week")}. ${part?tr("La evaluación usa las dos últimas semanas completas.","The pace check uses the last two full weeks."):cur.w===cw?tr("La semana en curso se completa el domingo.","The current week closes on Sunday."):""}</p>
     <div class="wklist">${rows}</div></section>`;
 }
 function renderPeso(){
