@@ -2724,13 +2724,29 @@ function initGlassMotion(){
   go();
 }
 
+/* ---------- botón para borrar la búsqueda (X) en todos los buscadores ---------- */
+function initSearchClear(){
+  const wrap=inp=>{if(inp.closest(".sbox"))return;const box=document.createElement("span");box.className="sbox";
+    if(inp.style.marginTop){box.style.marginTop=inp.style.marginTop;inp.style.marginTop="0"}
+    inp.parentNode.insertBefore(box,inp);box.appendChild(inp);
+    const b=document.createElement("button");b.type="button";b.className="sclear";b.setAttribute("aria-label",tr("Borrar búsqueda","Clear search"));
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="var(--sclear-x,#fff)" stroke-width="2" stroke-linecap="round"/></svg>';
+    b.addEventListener("pointerdown",e=>e.preventDefault());
+    b.addEventListener("click",()=>{inp.value="";inp.dispatchEvent(new Event("input",{bubbles:true}));box.classList.remove("has");inp.focus()});
+    box.appendChild(b);box.classList.toggle("has",!!inp.value)};
+  const scan=root=>root.querySelectorAll&&root.querySelectorAll('input[type="search"]').forEach(wrap);
+  scan(document);
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches&&n.matches('input[type="search"]'))wrap(n);else scan(n)}))).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener("input",e=>{const t=e.target;if(t&&t.type==="search"){const b=t.closest(".sbox");if(b)b.classList.toggle("has",!!t.value)}},true);
+}
+
 /* ---------- inicio ---------- */
 (function init(){
   const p=lsGet("profile");if(p)S.profile={...DEF_PROFILE,...p};
   const f=lsGet("foods");if(f&&f.items)S.foods=f.items;
   const wl=lsGet("wlog");if(wl&&typeof wl==="object")S.wlog=wl;else{(S.profile.weights||[]).forEach(w=>{if(w&&w.d&&w.kg)S.wlog[w.d]=w.kg});if(Object.keys(S.wlog).length)saveWlog()}
   S.lastSeen=today();
-  applySkin();initGlassMotion();
+  applySkin();initGlassMotion();initSearchClear();
   document.querySelectorAll("[data-i18n]").forEach(el=>{const v=el.getAttribute("data-i18n").split("|");el.textContent=EN?v[1]:v[0]});
   document.querySelectorAll("[data-i18n-aria]").forEach(el=>{const v=el.getAttribute("data-i18n-aria").split("|");el.setAttribute("aria-label",EN?v[1]:v[0])});
   render();

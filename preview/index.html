@@ -932,6 +932,16 @@ body.hasmini .spacedots{bottom:calc(env(safe-area-inset-bottom) + 162px)}
 .cardio.done .cring{background:conic-gradient(var(--sw-on,#34C759) 100%,transparent 0)}
 .cgoal{font-size:14px}
 .cbtns{display:flex;gap:8px;width:100%}.cbtns .btn{flex:1;margin:0}
+
+/* X para borrar la búsqueda */
+.sbox{position:relative;display:block;flex:1;min-width:0}
+.sbox>input{width:100%;padding-right:40px}
+.sbox>input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.sclear{position:absolute;right:6px;top:50%;transform:translateY(-50%) scale(.6);width:32px;height:32px;padding:6px;border:0;background:none;color:var(--muted);opacity:0;pointer-events:none;transition:opacity .15s,transform .2s var(--spring,ease)}
+.sclear svg{width:20px;height:20px;display:block}
+.sbox.has .sclear{opacity:.75;pointer-events:auto;transform:translateY(-50%) scale(1)}
+:root{--sclear-x:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sclear-x:#1c1c1e}}
 .pvbar{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:center;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 4px) 10px 4px;background:rgba(20,20,22,.78);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:rgba(255,255,255,.86);font:600 10px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .pvbar button{font:inherit;letter-spacing:.02em;text-transform:none;font-size:11px;border:0;background:rgba(255,255,255,.16);border-radius:99px;padding:3px 9px;color:#fff}
 body{padding-top:calc(env(safe-area-inset-top) + 26px)}
@@ -988,7 +998,7 @@ body{padding-top:calc(env(safe-area-inset-top) + 26px)}
 <div id="sheet" class="sheet" role="dialog" aria-modal="true" hidden><div class="in"><div class="grab"></div><div id="sheetBody"></div></div></div>
 
 <script src="zxing.min.js" defer></script>
-<script src="preview.js?v=1796531221"></script>
-<script src="app.js?v=1796531221" defer></script>
+<script src="preview.js?v=1796531398"></script>
+<script src="app.js?v=1796531398" defer></script>
 </body>
 </html>
