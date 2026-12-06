@@ -2079,10 +2079,11 @@ function ovClose(){const o=ov();o.classList.add("closing");document.body.classLi
 /* editor de rutina */
 function openRoutineEditor(r){
   T.ovMode="routine";T.ed=JSON.parse(JSON.stringify(r||{id:uid(),name:"",ex:[],isNew:true}));if(!r)T.ed.isNew=true;
-  ovOpen();drawRoutine();
+  ovOpen();ov().dataset.view="";drawRoutine();
 }
 function drawRoutine(){
   const r=T.ed,o=ov();
+  const sc=o.querySelector(".tovbody"),top=sc&&T.ovMode==="routine"&&o.dataset.view==="routine"?sc.scrollTop:0;o.dataset.view="routine";
   o.innerHTML=`<div class="tovbar"><button class="tlink" data-t="ed-cancel">${tr("Cancelar","Cancel")}</button><b>${r.isNew?tr("Nueva rutina","New routine"):tr("Editar rutina","Edit routine")}</b><button class="tlink strong" data-t="ed-save">${tr("Guardar","Save")}</button></div>
   <div class="tovbody">
     <input class="input big" data-f="rname" placeholder="${tr("Nombre de la rutina","Routine name")}" value="${esc(r.name)}">
@@ -2096,6 +2097,7 @@ function drawRoutine(){
     <button class="btn ghost" data-t="ed-add">${IC.plus} ${tr("Agregar ejercicio","Add exercise")}</button>
     ${r.isNew?"":`<button class="btn danger" data-t="ed-del">${tr("Eliminar rutina","Delete routine")}</button>`}
   </div>`;
+  if(top){const b=o.querySelector(".tovbody");if(b)b.scrollTop=top}
 }
 
 /* entrenamiento activo */
