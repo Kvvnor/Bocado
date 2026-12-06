@@ -2686,8 +2686,6 @@ function initGlassMotion(){
   const sc=()=>Math.sin((window.scrollY||0)/420)*.12;
   window.addEventListener("deviceorientation",e=>{if(e.gamma==null)return;ox=Math.max(0,Math.min(1,.5+e.gamma/40));oy=Math.max(0,Math.min(1,.5+(e.beta-50)/45));tx=ox;ty=Math.max(0,Math.min(1,oy+sc()));go()});
   window.addEventListener("scroll",()=>{ty=Math.max(0,Math.min(1,oy+sc()));go()},{passive:true});
-  const ask=()=>{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")DeviceOrientationEvent.requestPermission().catch(()=>{})};
-  document.addEventListener("touchend",ask,{once:true});
   go();
 }
 
