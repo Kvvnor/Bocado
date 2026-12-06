@@ -2090,8 +2090,8 @@ function drawRoutine(){
     ${r.ex.map((x,i)=>{const e=exById(x.id);return `<section class="card edex">
       <div class="spread"><button class="exname" data-t="exinfo" data-id="${x.id}">${exIc(e,"sm")}${esc(e.name)}</button>
         <div class="row" style="gap:4px"><button class="iconbtn sm" data-t="ed-up" data-i="${i}" ${i?"":"disabled"} aria-label="${tr("Subir","Move up")}">↑</button><button class="iconbtn sm" data-t="ed-down" data-i="${i}" ${i<r.ex.length-1?"":"disabled"} aria-label="${tr("Bajar","Move down")}">↓</button><button class="iconbtn sm" data-t="ed-rm" data-i="${i}" aria-label="${tr("Quitar","Remove")}">✕</button></div></div>
-      <div class="edrow"><span>${tr("Series","Sets")}</span><div class="pm"><button data-t="ed-sets" data-i="${i}" data-d="-1">−</button><b>${x.sets.length}</b><button data-t="ed-sets" data-i="${i}" data-d="1">+</button></div></div>
-      <div class="edrow"><span>${tr("Descanso","Rest")}</span><button class="tlink" data-t="ed-rest" data-i="${i}">${x.rest?secTxt(x.rest):tr("Sin descanso","Off")}</button></div>
+      ${e.ty==="d"?`<div class="edrow"><span>${tr("Duración","Duration")}</span><div class="pm"><button data-t="ed-dur" data-i="${i}" data-d="-1">−</button><b>${cdurTxt(x.dur??CARDIO_DEF)}</b><button data-t="ed-dur" data-i="${i}" data-d="1">+</button></div></div>`:`<div class="edrow"><span>${tr("Series","Sets")}</span><div class="pm"><button data-t="ed-sets" data-i="${i}" data-d="-1">−</button><b>${x.sets.length}</b><button data-t="ed-sets" data-i="${i}" data-d="1">+</button></div></div>
+      <div class="edrow"><span>${tr("Descanso","Rest")}</span><button class="tlink" data-t="ed-rest" data-i="${i}">${x.rest?secTxt(x.rest):tr("Sin descanso","Off")}</button></div>`}
       <input class="input sm" data-f="note" data-i="${i}" placeholder="${tr("Nota (ej. RIR 1, agarre neutro)","Note (e.g. RIR 1, neutral grip)")}" value="${esc(x.note||"")}">
     </section>`}).join("")}
     <button class="btn ghost" data-t="ed-add">${IC.plus} ${tr("Agregar ejercicio","Add exercise")}</button>
@@ -2103,7 +2103,7 @@ function drawRoutine(){
 /* entrenamiento activo */
 function newWorkout(name,routine){
   const w={id:uid(),name:name||tr("Entrenamiento","Workout"),routineId:routine?routine.id:null,start:Date.now(),ex:[]};
-  if(routine)w.ex=routine.ex.map(x=>({id:x.id,rest:x.rest??120,note:x.note||"",sets:x.sets.map(s=>({t:s.t||"n",kg:"",r:"",s:"",done:false}))}));
+  if(routine)w.ex=routine.ex.map(x=>{const cd=exById(x.id).ty==="d";return {id:x.id,rest:cd?0:x.rest??120,note:x.note||"",...(cd?{dur:x.dur??CARDIO_DEF,tm:{acc:0,run:null}}:{}),sets:(cd?[{t:"n"}]:x.sets).map(s=>({t:s.t||"n",kg:"",r:"",s:"",done:false}))}});
   return w;
 }
 function startWorkout(routine){
@@ -2113,7 +2113,9 @@ function startWorkout(routine){
   saveActive(true);startTick();openWorkout();
   if(!routine)setTimeout(()=>openExPicker(ids=>{ids.forEach(addExToActive);drawWorkout()}),350);
 }
-function addExToActive(id){const e=exById(id);const prev=lastSetsOf(id);const n=prev?Math.min(prev.length,4):2;T.active.ex.push({id,rest:e.ty==="d"?60:120,note:"",sets:Array.from({length:n},(_,i)=>({t:prev&&prev[i]?prev[i].t||"n":"n",kg:"",r:"",s:"",done:false}))});saveActive()}
+function addExToActive(id){const e=exById(id);
+  if(e.ty==="d"){const pv=lastSetsOf(id);const last=pv&&pv[0]&&num(pv[0].s)>0?Math.round(num(pv[0].s)/60)*60:CARDIO_DEF;T.active.ex.push({id,rest:0,note:"",dur:last||CARDIO_DEF,tm:{acc:0,run:null},sets:[{t:"n",kg:"",r:"",s:"",done:false}]});saveActive();return}
+const prev=lastSetsOf(id);const n=prev?Math.min(prev.length,4):2;T.active.ex.push({id,rest:e.ty==="d"?60:120,note:"",sets:Array.from({length:n},(_,i)=>({t:prev&&prev[i]?prev[i].t||"n":"n",kg:"",r:"",s:"",done:false}))});saveActive()}
 function openWorkout(){if(!T.active)return;T.ovMode="workout";ovOpen();drawWorkout();updMini()}
 function wTop(){const s=wStats(T.active);return `<div class="wtop"><div><span>${tr("Duración","Duration")}</span><b id="woDur">${secTxt((Date.now()-T.active.start)/1000)}</b></div><div><span>${tr("Volumen","Volume")}</span><b>${fmt(kgOut(s.vol))} ${KU}</b></div><div><span>${tr("Series","Sets")}</span><b>${s.sets}</b></div></div>`}
 function setLabel(s,n){return s.t==="w"?"W":s.t==="f"?"F":s.t==="d"?"D":n}
@@ -2130,7 +2132,7 @@ function drawWorkout(){
       return `<section class="woex" data-i="${i}">
         <div class="spread"><button class="exname" data-t="exinfo" data-id="${x.id}">${exIc(e,"sm")}${esc(e.name)}</button><button class="iconbtn sm" data-t="wo-exmenu" data-i="${i}" aria-label="${tr("Opciones","Options")}">${IT.more}</button></div>
         <input class="wonote" data-f="xnote" data-i="${i}" placeholder="${tr("Agregar nota","Add note")}" value="${esc(x.note||"")}">
-        <button class="restlbl" data-t="wo-rest" data-i="${i}">${IT.clock}${tr("Descanso","Rest")}: ${x.rest?secTxt(x.rest):tr("apagado","off")}</button>
+        ${ty==="d"?cardioBlock(x,i):`<button class="restlbl" data-t="wo-rest" data-i="${i}">${IT.clock}${tr("Descanso","Rest")}: ${x.rest?secTxt(x.rest):tr("apagado","off")}</button>`}
         <div class="stbl c${cols.length}"><span>${tr("Serie","Set")}</span><span>${tr("Anterior","Previous")}</span>${cols.map(c=>`<span>${esc(c)}</span>`).join("")}<span>RPE</span><span>${IT.check}</span>
         ${x.sets.map((s,j)=>{if(s.t!=="w")n++;const pv=prev.filter(p=>p.t!=="w")[s.t==="w"?-1:n-1]||(s.t==="w"?prev.find(p=>p.t==="w"):null);
           const ph=k=>pv&&pv[k]!==undefined&&pv[k]!==""?(k==="kg"?fmt1(kgOut(num(pv.kg))):k==="s"?secTxt(pv.s):fmt(pv[k])):"";
@@ -2139,7 +2141,7 @@ function drawWorkout(){
           const inS=`<input data-f="s" data-i="${i}" data-j="${j}" inputmode="numeric" placeholder="${ph("s")||"0:00"}" value="${s.s===""?"":secTxt(s.s)}">`;
           return `<div class="strow${s.done?" done":""}"><button class="sno t-${s.t}" data-t="wo-stype" data-i="${i}" data-j="${j}">${setLabel(s,n)}</button><button class="prev" data-t="wo-copy" data-i="${i}" data-j="${j}">${pv?prevRpe(pv,ty):"—"}</button>${ty==="d"?inS:ty==="wd"?inKg+inS:inKg+inR}<button class="rpebtn${s.rpe?" on":""}" data-t="wo-rpe" data-i="${i}" data-j="${j}" style="${s.rpe?`--rc:${RPEC[s.rpe]}`:""}" aria-label="RPE">${s.rpe?rpeTxt(s.rpe):GAUGE}</button><button class="ck" data-t="wo-done" data-i="${i}" data-j="${j}" aria-pressed="${s.done}">${IT.check}</button></div>`}).join("")}
         </div>
-        <button class="addset" data-t="wo-addset" data-i="${i}">${IC.plus} ${tr("Agregar serie","Add set")}</button>
+        ${ty==="d"?"":`<button class="addset" data-t="wo-addset" data-i="${i}">${IC.plus} ${tr("Agregar serie","Add set")}</button>`}
       </section>`}).join("")}
     <button class="btn ghost" data-t="wo-addex">${IC.plus} ${tr("Agregar ejercicio","Add exercise")}</button>
     <button class="btn danger" data-t="wo-discard" style="margin-top:4px">${tr("Descartar entrenamiento","Discard workout")}</button>
@@ -2149,11 +2151,38 @@ function drawWorkout(){
   drawRest();
 }
 let _tick=null;
+/* ---------- temporizador de cardio ---------- */
+const CARDIO_DEF=1200;
+const cdurTxt=s=>durTxt(s*1000).trim();
+function cElapsed(x){const t=x.tm||{acc:0,run:null};return t.acc+(t.run?(Date.now()-t.run)/1000:0)}
+function cardioBlock(x,i){
+  const s=x.sets[0]||{},el=cElapsed(x),dur=x.dur||0,run=!!(x.tm&&x.tm.run),done=!!s.done;
+  const shown=done?num(s.s):dur?Math.max(0,dur-el):el;
+  const pct=dur?Math.min(1,(done?num(s.s):el)/dur):0;
+  return `<div class="cardio${run?" run":""}${done?" done":""}">
+    <div class="cring" style="--p:${(pct*100).toFixed(1)}"><div><b id="ct${i}">${secTxt(shown)}</b><small>${done?tr("Completado","Completed"):dur?tr("restante","left"):tr("cronómetro","stopwatch")}</small></div></div>
+    <button class="tlink cgoal" data-t="wo-dur" data-i="${i}">${dur?tr("Meta: ","Goal: ")+cdurTxt(dur):tr("Sin meta · cronómetro","No goal · stopwatch")} ›</button>
+    <div class="cbtns">${done?`<button class="btn ghost" data-t="wo-treset" data-i="${i}">${tr("Repetir","Redo")}</button>`:`<button class="btn" data-t="wo-tgo" data-i="${i}">${run?tr("Pausar","Pause"):el>0?tr("Reanudar","Resume"):tr("Iniciar","Start")}</button>${el>0?`<button class="btn ghost" data-t="wo-tfin" data-i="${i}">${tr("Terminar","Finish")}</button>`:""}`}</div>
+  </div>`;
+}
+let _wake=null;
+function wakeOn(){try{if(navigator.wakeLock&&!_wake)navigator.wakeLock.request("screen").then(l=>{_wake=l;l.addEventListener("release",()=>{_wake=null})}).catch(()=>{})}catch(e){}}
+function wakeOff(){try{if(_wake){_wake.release();_wake=null}}catch(e){}}
+function cardioFinish(x,secs,auto){const s=x.sets[0];x.tm={acc:0,run:null};s.s=Math.round(secs);s.done=true;
+  const w=T.active,j=0,ach=checkBeat(x,j,s,"d",w.start);haptic("success");if(ach)showAch(ach);else toast(auto?tr("¡Tiempo cumplido! ","Time's up! ")+secTxt(secs):tr("Cardio registrado: ","Cardio logged: ")+secTxt(secs));
+  if(!(w.ex||[]).some(y=>y.tm&&y.tm.run))wakeOff();}
+function cardioTick(){const w=T.active;if(!w)return;let redraw=false;
+  w.ex.forEach((x,i)=>{if(!x.tm||!x.tm.run)return;const el=cElapsed(x);
+    if(x.dur&&el>=x.dur){cardioFinish(x,x.dur,true);redraw=true;return}
+    const d=document.getElementById("ct"+i);if(d)d.textContent=secTxt(x.dur?Math.max(0,x.dur-el):el);
+    const r=d&&d.closest(".cring");if(r&&x.dur)r.style.setProperty("--p",(Math.min(1,el/x.dur)*100).toFixed(1))});
+  if(redraw){saveActive();if(T.ovMode==="workout")drawWorkout()}}
+
 function startTick(){clearInterval(_tick);_tick=setInterval(()=>{
   if(!T.active){clearInterval(_tick);updMini();return}
   const d=document.getElementById("woDur");if(d)d.textContent=secTxt((Date.now()-T.active.start)/1000);
   const a=document.getElementById("actTime");if(a)a.textContent=`${T.active.name} · ${secTxt((Date.now()-T.active.start)/1000)}`;
-  updMini();drawRest();
+  cardioTick();updMini();drawRest();
 },1000)}
 function updMini(){const m=document.getElementById("miniWo");if(!m)return;
   const vis=!!T.active&&T.ovMode!=="workout";m.hidden=!vis;document.body.classList.toggle("hasmini",vis);
@@ -2198,11 +2227,12 @@ function ovClick(e){
     if(t==="ed-cancel"){ovClose();return}
     if(t==="ed-save"){if(!r.name.trim()){toast(tr("Ponle un nombre a la rutina","Give the routine a name"));ov().querySelector('[data-f="rname"]').focus();return}if(!r.ex.length){toast(tr("Agrega al menos un ejercicio","Add at least one exercise"));return}
       const clean={id:r.id,name:r.name.trim(),ex:r.ex,updated:Date.now()};const k=T.routines.findIndex(x=>x.id===r.id);if(k>=0)T.routines[k]=clean;else T.routines.push(clean);trSave("routines");ovClose();render();toast(tr("Rutina guardada","Routine saved"));return}
-    if(t==="ed-add"){openExPicker(ids=>{ids.forEach(id=>r.ex.push({id,rest:exById(id).ty==="d"?60:120,sets:[{t:"n"},{t:"n"}]}));drawRoutine()});return}
+    if(t==="ed-add"){openExPicker(ids=>{ids.forEach(id=>r.ex.push(exById(id).ty==="d"?{id,rest:0,dur:CARDIO_DEF,sets:[{t:"n"}]}:{id,rest:120,sets:[{t:"n"},{t:"n"}]}));drawRoutine()});return}
     if(t==="ed-rm"){r.ex.splice(i,1);drawRoutine();return}
     if(t==="ed-up"&&i>0){[r.ex[i-1],r.ex[i]]=[r.ex[i],r.ex[i-1]];drawRoutine();return}
     if(t==="ed-down"&&i<r.ex.length-1){[r.ex[i+1],r.ex[i]]=[r.ex[i],r.ex[i+1]];drawRoutine();return}
     if(t==="ed-sets"){const x=r.ex[i];if(+b.dataset.d>0&&x.sets.length<12)x.sets.push({t:"n"});else if(+b.dataset.d<0&&x.sets.length>1)x.sets.pop();drawRoutine();return}
+    if(t==="ed-dur"){const x=r.ex[i],v=x.dur??CARDIO_DEF;x.dur=Math.max(300,Math.min(7200,v+(+b.dataset.d)*300));drawRoutine();return}
     if(t==="ed-rest"){pickRest(r.ex[i].rest,v=>{r.ex[i].rest=v;drawRoutine()});return}
     if(t==="ed-del"){openSheet(`<h2>${tr("¿Eliminar rutina?","Delete routine?")}</h2><p class="muted">${tr("Tus entrenamientos ya hechos se mantienen en el historial.","Your past workouts stay in your history.")}</p><div class="stack" style="margin-top:14px"><button class="btn danger" id="dOk">${tr("Eliminar","Delete")}</button></div>`,root=>root.querySelector("#dOk").addEventListener("click",()=>{T.routines=T.routines.filter(x=>x.id!==r.id);trSave("routines");closeSheet();ovClose();render();toast(tr("Rutina eliminada","Routine deleted"))}));return}
     return;
@@ -2211,6 +2241,11 @@ function ovClick(e){
   const w=T.active;if(!w)return;
   if(t==="wo-min"){ovClose();setTimeout(updMini,300);render();return}
   if(t==="wo-addex"){openExPicker(ids=>{ids.forEach(addExToActive);drawWorkout();setTimeout(()=>{const s=ov().querySelector(".tovbody");if(s)s.scrollTop=s.scrollHeight},50)});return}
+  if(t==="wo-tgo"){const x=w.ex[i];x.tm=x.tm||{acc:0,run:null};if(x.tm.run){x.tm.acc=cElapsed(x);x.tm.run=null;if(!w.ex.some(y=>y.tm&&y.tm.run))wakeOff()}else{x.tm.run=Date.now();wakeOn();haptic()}saveActive();drawWorkout();return}
+  if(t==="wo-tfin"){const x=w.ex[i],el=cElapsed(x);if(el<1)return;cardioFinish(x,el,false);saveActive();drawWorkout();return}
+  if(t==="wo-treset"){const x=w.ex[i];x.tm={acc:0,run:null};x.sets[0].done=false;x.sets[0].s="";saveActive();drawWorkout();return}
+  if(t==="wo-dur"){const x=w.ex[i];const opts=[[0,tr("Sin meta (cronómetro)","No goal (stopwatch)")],...[5,10,15,20,25,30,40,45,60,75,90].map(m=>[m*60,m+" min"])];
+    openPicker(tr("Duración","Duration"),opts,x.dur||0,v=>{x.dur=+v;closeSheet();saveActive();drawWorkout()});return}
   if(t==="wo-addset"){const x=w.ex[i];const last=x.sets[x.sets.length-1];x.sets.push({t:"n",kg:last?last.kg:"",r:"",s:"",done:false});saveActive();drawWorkout();return}
   if(t==="wo-done"){const x=w.ex[i],s=x.sets[j],ty=exById(x.id).ty;
     if(!s.done){const prev=(lastSetsOf(x.id,w.start)||[]).filter(p=>p.t!=="w");const k=x.sets.slice(0,j+1).filter(z=>z.t!=="w").length-1;const pv=s.t==="w"?null:prev[k];

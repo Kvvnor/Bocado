@@ -922,6 +922,16 @@ body.hasmini .spacedots{bottom:calc(env(safe-area-inset-bottom) + 162px)}
 
 .btnrow{display:flex;gap:8px;margin-top:12px}.btnrow .btn{flex:1;margin:0}
 .btnrow:has(.two){flex-direction:column}.btn.two{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px;line-height:1.2;font-size:15px;text-align:left}.btn.two small{font-size:12px;font-weight:500;color:var(--muted)}
+
+/* temporizador de cardio */
+.cardio{display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px 0 12px}
+.cring{--p:0;width:168px;height:168px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--soft) 0);transition:background .4s}
+.cring>div{width:148px;height:148px;border-radius:50%;background:var(--bgc,var(--surface));display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 .5px var(--line)}
+.cring b{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cring small{font-size:12px;color:var(--muted);margin-top:2px}
+.cardio.done .cring{background:conic-gradient(var(--sw-on,#34C759) 100%,transparent 0)}
+.cgoal{font-size:14px}
+.cbtns{display:flex;gap:8px;width:100%}.cbtns .btn{flex:1;margin:0}
 .pvbar{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:center;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 4px) 10px 4px;background:rgba(20,20,22,.78);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:rgba(255,255,255,.86);font:600 10px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .pvbar button{font:inherit;letter-spacing:.02em;text-transform:none;font-size:11px;border:0;background:rgba(255,255,255,.16);border-radius:99px;padding:3px 9px;color:#fff}
 body{padding-top:calc(env(safe-area-inset-top) + 26px)}
@@ -978,7 +988,7 @@ body{padding-top:calc(env(safe-area-inset-top) + 26px)}
 <div id="sheet" class="sheet" role="dialog" aria-modal="true" hidden><div class="in"><div class="grab"></div><div id="sheetBody"></div></div></div>
 
 <script src="zxing.min.js" defer></script>
-<script src="preview.js?v=1796530875"></script>
-<script src="app.js?v=1796530875" defer></script>
+<script src="preview.js?v=1796531221"></script>
+<script src="app.js?v=1796531221" defer></script>
 </body>
 </html>
