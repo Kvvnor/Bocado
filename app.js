@@ -39,7 +39,7 @@ const MEAL_NAME=Object.fromEntries(MEALS);
 const ACT=[[1.2,"Sedentario"],[1.375,"Ligero (1–3 entrenos)"],[1.55,"Moderado (3–5 entrenos)"],[1.725,"Alto (6–7 entrenos)"]];
 const GOALS=[[-400,"Bajar de peso (−400 kcal)"],[0,"Mantener"],[300,"Subir de peso (+300 kcal)"],[500,"Subir rápido (+500 kcal)"]];
 const DEF_PROFILE={name:"",sex:null,age:null,height:null,weight:null,glass:null,weights:[],onboarded:false};
-const APP_VERSION="1.1.1";
+const APP_VERSION="1.1.2";
 const OFF_FIELDS="code,product_name,product_name_es,product_name_en,generic_name,generic_name_es,generic_name_en,brands,serving_quantity,nutriments";
 const S={profile:{...DEF_PROFILE},foods:{},days:{},wlog:{},date:dstr(new Date()),tab:"hoy",addMeal:null,pendingCode:null};
 
@@ -2079,10 +2079,11 @@ function ovClose(){const o=ov();o.classList.add("closing");document.body.classLi
 /* editor de rutina */
 function openRoutineEditor(r){
   T.ovMode="routine";T.ed=JSON.parse(JSON.stringify(r||{id:uid(),name:"",ex:[],isNew:true}));if(!r)T.ed.isNew=true;
-  ovOpen();drawRoutine();
+  ovOpen();ov().dataset.view="";drawRoutine();
 }
 function drawRoutine(){
   const r=T.ed,o=ov();
+  const sc=o.querySelector(".tovbody"),top=sc&&T.ovMode==="routine"&&o.dataset.view==="routine"?sc.scrollTop:0;o.dataset.view="routine";
   o.innerHTML=`<div class="tovbar"><button class="tlink" data-t="ed-cancel">${tr("Cancelar","Cancel")}</button><b>${r.isNew?tr("Nueva rutina","New routine"):tr("Editar rutina","Edit routine")}</b><button class="tlink strong" data-t="ed-save">${tr("Guardar","Save")}</button></div>
   <div class="tovbody">
     <input class="input big" data-f="rname" placeholder="${tr("Nombre de la rutina","Routine name")}" value="${esc(r.name)}">
@@ -2096,6 +2097,7 @@ function drawRoutine(){
     <button class="btn ghost" data-t="ed-add">${IC.plus} ${tr("Agregar ejercicio","Add exercise")}</button>
     ${r.isNew?"":`<button class="btn danger" data-t="ed-del">${tr("Eliminar rutina","Delete routine")}</button>`}
   </div>`;
+  if(top){const b=o.querySelector(".tovbody");if(b)b.scrollTop=top}
 }
 
 /* entrenamiento activo */
