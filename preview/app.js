@@ -1942,6 +1942,27 @@ function wMuscles(w){
     if(e.m==="cuerpo")["pecho","espalda","cuadriceps","gluteos"].forEach(k=>c[k]=(c[k]||0)+n);else c[e.m]=(c[e.m]||0)+n;(e.sec||[]).forEach(k=>{if(k!=="cardio")c[k]=(c[k]||0)+n*0.5})});
   const hi=Object.keys(c).filter(k=>c[k]>=2),sec=Object.keys(c).filter(k=>c[k]<2);return{hi,sec};
 }
+function histView(){return lsGet("histView")==="y"?"y":"w"}
+function yearDots(){
+  const yr=T.histYear||new Date().getFullYear(),td=today(),byDay={};
+  T.workouts.forEach(w=>{const d=dstr(new Date(w.start));(byDay[d]=byDay[d]||[]).push(w)});
+  const mf=new Intl.DateTimeFormat(LOC,{month:"short"});let total=0,best=[0,-1];
+  const months=Array.from({length:12},(_,m)=>{
+    const first=new Date(yr,m,1),days=new Date(yr,m+1,0).getDate(),lead=(first.getDay()+6)%7;let cnt=0;
+    const cells=Array.from({length:lead},()=>`<i class="yd blank"></i>`).concat(Array.from({length:days},(_,k)=>{
+      const d=dstr(new Date(yr,m,k+1)),ws=byDay[d],fut=d>td;if(ws)cnt+=ws.length;
+      const lbl=new Intl.DateTimeFormat(LOC,{day:"numeric",month:"long"}).format(new Date(yr,m,k+1));
+      return ws?`<button class="yd on${d===td?" today":""}" data-t="wopen" data-id="${ws[ws.length-1].id}" aria-label="${esc(lbl)}: ${esc(ws.map(w=>w.name).join(", "))}"></button>`
+        :`<i class="yd${d===td?" today":""}${fut?" fut":""}" aria-hidden="true"></i>`})).join("");
+    total+=cnt;if(cnt>best[0])best=[cnt,m];
+    return `<div class="ym"><div class="ymh"><span>${esc(mf.format(first).replace(".","").slice(0,3).toUpperCase())}</span>${cnt?`<b>${cnt}</b>`:""}</div><div class="ygrid">${cells}</div></div>`}).join("");
+  const now=new Date().getFullYear();
+  return `<div class="spread" style="margin-top:14px">
+      <button class="iconbtn sm" data-t="hyear" data-d="-1" aria-label="${tr("Año anterior","Previous year")}">‹</button>
+      <div style="text-align:center"><b style="font-size:17px">${yr}</b><div class="muted" style="font-size:13px">${total} ${total===1?tr("entreno","workout"):tr("entrenos","workouts")}${best[1]>=0?` · ${tr("mejor mes","best month")}: ${esc(cap1(new Intl.DateTimeFormat(LOC,{month:"long"}).format(new Date(yr,best[1],1))))}`:""}</div></div>
+      <button class="iconbtn sm" data-t="hyear" data-d="1" ${yr>=now?"disabled":""} aria-label="${tr("Año siguiente","Next year")}">›</button></div>
+    <div class="yeardots">${months}</div>`;
+}
 function renderTHist(){
   const ws=T.workouts.slice().reverse();
   let html="",cur="",rows=[];
@@ -1955,7 +1976,10 @@ function renderTHist(){
   flush();
   const wk=T.workouts.filter(w=>dstr(new Date(w.start))>=addDays(today(),-((parseD(today()).getDay()+6)%7)));
   $("#viewTh").innerHTML=hdr(tr("Entreno","Training"),tr("Historial","History"))+`<div class="stack sgroups">
-    <section class="card"><div class="spread"><span class="label">${tr("Esta semana","This week")}</span><span class="muted" style="font-size:15px">${wk.length} ${wk.length===1?tr("entreno","workout"):tr("entrenos","workouts")}</span></div>${weekStrip()}</section>
+    <section class="card">
+      <div class="seg hseg" role="group" aria-label="${tr("Vista","View")}"><button data-t="hview" data-v="w" aria-pressed="${histView()==="w"}">${tr("Semana","Week")}</button><button data-t="hview" data-v="y" aria-pressed="${histView()==="y"}">${tr("Año","Year")}</button></div>
+      ${histView()==="y"?yearDots():`<div class="spread" style="margin-top:14px"><span class="label">${tr("Esta semana","This week")}</span><span class="muted" style="font-size:15px">${wk.length} ${wk.length===1?tr("entreno","workout"):tr("entrenos","workouts")}</span></div>${weekStrip()}`}
+    </section>
     ${html||`<section class="card emptyc"><p>${tr("Aquí aparecerán tus entrenamientos terminados.","Your finished workouts will show up here.")}</p></section>`}</div>`;
 }
 function exRow(e,act){
@@ -2414,6 +2438,8 @@ document.addEventListener("click",e=>{
   if(t==="rmenu"){openRoutineMenu(b.dataset.id);return}
   if(t==="rnew"){openRoutineEditor(null);return}
   if(t==="wopen"){openWorkoutDetail(b.dataset.id);return}
+  if(t==="hview"){lsSet("histView",b.dataset.v);renderTHist();return}
+  if(t==="hyear"){const now=new Date().getFullYear();T.histYear=Math.min(now,(T.histYear||now)+(+b.dataset.d));renderTHist();return}
   if(t==="exinfo"){openExInfo(b.dataset.id);return}
   if(t==="exnew"){openExNew();return}
   if(t==="exnew-pick"){const done=T.pick&&T.pick.done;closeSheet();setTimeout(()=>openExNew(id=>{if(done)done([id])}),250);return}
